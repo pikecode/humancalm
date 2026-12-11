@@ -26,56 +26,56 @@ export const IGNORE_ISSUES: IgnoreIssue[] = [
       zh: '第 01 期 · 2026 年 12 月',
     },
     headline: {
-      en: 'You can safely skip 95% of this week’s AI noise.',
-      zh: '这周 95% 的 AI 刷屏噪音，你完全可以放心跳过。',
+      en: 'Three loud everyday pressures you have full permission to skip.',
+      zh: '这周消耗人的三类日常噪音，你完全可以零负罪感地跳过。',
     },
     intro: {
-      en: 'Every few days, the internet acts as if missing one launch means missing the decade. Here are three loud categories you have full permission to leave unread.',
-      zh: '每隔几天，互联网就会制造一种“今天没看这条新闻就要错过十年”的幻觉。下面这三类正在刷屏的内容，你可以零负罪感地直接略过。',
+      en: 'Modern feeds make ordinary life feel like an endless catch-up game. Here are three quiet reminders of what does not deserve your peace this week.',
+      zh: '快节奏的屏幕生活总让人觉得“不抓紧就会错过什么”。下面这三类最消耗注意力的日常噪音，这周你可以安心放下。',
     },
     items: [
       {
-        tag: { en: 'Benchmarks', zh: '跑分榜单' },
+        tag: { en: 'Comparison', zh: '同辈攀比' },
         noise: {
-          en: 'Weekly “Model X beats Model Y by 2.1%” leaderboards',
-          zh: '“新模型跑分反超 2.1%”的每周榜单大战',
+          en: 'Everyone else’s polished highlight reel online',
+          zh: '社交媒体里刷不完的“别人家的开挂时刻”',
         },
         whySkip: {
-          en: 'A two-point benchmark swing drives social engagement, not real-life outcomes. Whatever reliable tool already works smoothly for you is still more than enough this month.',
-          zh: '2% 的跑分波动只服务于热搜和营销，几乎不改变普通人的真实产出。手里那款已经用顺手的工具，这个月完全够用。',
+          en: 'Feeds only publish peaks, never ordinary Tuesdays, doubts, or quiet exhaustion. Comparing your behind-the-scenes to someone else’s poster only steals joy from your own steady steps.',
+          zh: '屏幕里只展示精选高光，从不展示普通人的平凡周二与疲惫瞬间。拿自己真实的生活幕后去对比别人的精修海报，只会白白消耗当下的踏实感。',
         },
       },
       {
-        tag: { en: 'Prompt Lists', zh: '提示词合集' },
+        tag: { en: 'Unread Lists', zh: '待看焦虑' },
         noise: {
-          en: '“Bookmark these 1,000 god-tier prompts before they’re gone”',
-          zh: '“赶紧收藏这 1000 个神级 Prompt 模板”合集',
+          en: 'Your graveyard of 40 “must-read” browser tabs and saved posts',
+          zh: '浏览器和收藏夹里积灰的“干货必看清单”',
         },
         whySkip: {
-          en: 'Hoarding unread prompt libraries mimics productivity while adding mental clutter. Explaining your actual context in plain human language beats memorized formulas every time.',
-          zh: '囤积永远不会打开的模板只会制造“我在努力”的错觉和收藏夹焦虑。用清晰的人话把背景和目的讲明白，永远胜过背诵别人的咒语。',
+          en: 'Hoarding unread links mimics growth while quietly creating background guilt. Closing them all in one click won’t make you miss out — it immediately hands you back a quieter mind.',
+          zh: '囤积永远不会打开的干货只会制造隐形负罪感，并不会让你更从容。一键关掉积灰的标签页不会让你变落后，反而立刻还给你一个清净的大脑。',
         },
       },
       {
-        tag: { en: 'Doom Predictions', zh: '极端预言' },
+        tag: { en: 'Instant Replies', zh: '秒回压力' },
         noise: {
-          en: '“Industry Z will completely vanish in six months” viral threads',
-          zh: '“某行业将在 6 个月内彻底消失”的极端预测帖',
+          en: 'The unspoken rule to reply to every non-urgent message within two minutes',
+          zh: '对所有非紧急消息“必须立刻秒回”的隐形义务',
         },
         whySkip: {
-          en: 'Fear travels five times faster than nuance. Real organizations, regulations, trust networks, and human habits evolve over years, never on a viral tweet’s timetable.',
-          zh: '恐慌的传播速度永远比理性快五倍。真实世界里的组织协作、信任关系与行业习惯是按“年”演进的，从不按爆款帖的时间表倒计时。',
+          en: 'Living permanently on-call fragments deep focus and turns rest into standby mode. Checking messages in two calm batches a day makes both your attention and your conversations better.',
+          zh: '时刻待命会把专注切得稀碎，让休息变成“随时待机”。把非紧急消息集中到每天固定两三个时段从容回复，工作质量和心情都会好很多。',
         },
       },
     ],
     keepOne: {
       title: {
-        en: 'Keep one unhurried, offline hour.',
-        zh: '留出完整的一小时离线时间。',
+        en: 'Keep one unhurried, phone-free hour.',
+        zh: '留出完整的一小时远离手机。',
       },
       body: {
-        en: 'Take a walk without podcasts, read ten pages of a paper book, or jot thoughts in a physical notebook. Remind your nervous system how clear an unhurried human mind feels.',
-        zh: '不带播客地散步、读十页纸质书，或在纸本上随手写几行想法。让神经系统重新体会一下“不被信息流催促的大脑”有多清澈。',
+        en: 'Leave your phone in another room — take a slow walk, read ten paper pages, brew warm tea, or simply look out the window. Remind your nervous system how restorative quiet really feels.',
+        zh: '把手机留在另一个房间：慢慢散个步、翻十页纸质书、泡一杯热茶，或者只是看着窗外发会儿呆。让身体重新记起，真正的安静有多治愈。',
       },
     },
   },

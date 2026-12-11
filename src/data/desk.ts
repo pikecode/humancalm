@@ -91,16 +91,16 @@ export const FOCUS_MODES: FocusModeOption[] = [
 
 export const WORRY_CHIPS: BilingualText[] = [
   {
-    en: 'Too many new AI tools to keep up with',
-    zh: '新 AI 工具太多，总觉得学不过来',
+    en: 'Too many unfinished tasks today',
+    zh: '今天的待办怎么都做不完',
   },
   {
-    en: 'Feeling behind before the day even starts',
-    zh: '一天还没开始就觉得自己落后了',
+    en: 'Mind keeps racing even when tired',
+    zh: '人很累，但脑子还是停不下来',
   },
   {
-    en: 'Too many open tabs and scattered focus',
-    zh: '标签页开了一堆，脑子很乱静不下',
+    en: 'Overwhelmed by nonstop messages & feeds',
+    zh: '消息和热点刷个不停，心里很乱',
   },
 ];
 
@@ -114,30 +114,34 @@ export const RELEASE_WHISPERS: BilingualText[] = [
     zh: '已清空。感受一下，脑海里刚刚腾出了一小块安静的空地。',
   },
   {
-    en: 'Let go. You only need to tend to the one human thing in front of you.',
+    en: 'Let go. You only need to tend to the one small thing in front of you.',
     zh: '放下了。此刻你只需要专心照顾眼前这一件小事。',
   },
 ];
 
 export const DAILY_ANCHORS: BilingualText[] = [
   {
-    en: 'You do not need to move at software speed to live a meaningful day.',
-    zh: '你不必按软件迭代的速度奔跑，也能过好踏实清晰的一天。',
+    en: 'You do not have to hurry to deserve a peaceful day.',
+    zh: '你不必拼命赶路，也完全配得上平静踏实的一天。',
   },
   {
-    en: 'Attention is not a race to win; it is a garden to protect.',
+    en: 'Attention is not a race to win; it is a quiet garden to protect.',
     zh: '注意力不是一场需要抢跑的竞赛，而是一座值得守护的花园。',
   },
   {
-    en: 'One finished, unhurried task heals more anxiety than twenty saved articles.',
-    zh: '静下心完成手头一件小事，比收藏二十篇“必看指南”更解焦虑。',
+    en: 'One finished, unhurried task heals more tension than twenty hurried plans.',
+    zh: '静下心完成手头一件小事，比焦虑地列二十条计划更解疲惫。',
   },
   {
-    en: 'Missing today’s viral release will not make you obsolete tomorrow.',
-    zh: '错过今天刷屏的新发布，并不会让你明天就被时代淘汰。',
+    en: 'Not every notification is urgent, and not every quiet hour needs to be filled.',
+    zh: '并非每条提醒都十万火急，也并非每段空白都需要被填满。',
   },
   {
     en: 'Drop your shoulders. Unclench your jaw. Come back to human speed.',
     zh: '放下耸起的肩膀，松开微紧的牙关，回到属于人类的呼吸速度。',
+  },
+  {
+    en: 'Slowing down for ten minutes often saves an entire afternoon.',
+    zh: '允许自己慢下来十分钟，常常能救回一整个混乱的下午。',
   },
 ];

@@ -144,7 +144,7 @@ export async function renderShareCardPng(
   ctx.font = `500 20px ${sansFont}`;
   ctx.textAlign = 'right';
   ctx.fillText(
-    lang === 'zh' ? '60 秒 AI 焦虑雷达' : 'AI ANXIETY RADAR',
+    lang === 'zh' ? '60 秒心绪噪音雷达' : 'MENTAL NOISE RADAR',
     W - padX,
     topY - 2
   );
@@ -328,8 +328,8 @@ export async function renderShareCardPng(
   ctx.textAlign = 'left';
   ctx.fillText(
     lang === 'zh'
-      ? '在 AI 狂飙的时代，找回人的平静与清晰'
-      : 'Stay calm, clear, and human in the age of AI.',
+      ? '喧嚣生活里的一间安静房间，找回人的节奏'
+      : 'A quiet place to breathe, focus, and feel human again.',
     padX,
     1336
   );

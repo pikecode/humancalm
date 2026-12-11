@@ -1,7 +1,7 @@
 # HumanCalm (`humancalm.com`)
 
-> **Stay calm, clear, and human in the age of AI.**
-> 在 AI 狂飙的时代，帮助普通人缓解 AI 焦虑、过滤信息噪音、找回人的平静与掌控感。
+> **A quiet place to breathe, focus, and feel human again.**
+> 喧嚣数字生活里的一间安静房间：实时白噪音混音、不焦虑专注钟、焦虑碎纸机与呼吸引导，帮你找回人的平静与节奏。
 
 ## 项目状态
 
@@ -39,8 +39,8 @@ npm run preview
 | :--- | :--- | :--- |
 | **常驻冷静工作台（首页核心）**：6 音轨白噪音混音 + 不焦虑专注钟 + 焦虑碎纸机 + 氛围/沉浸模式 | `/` | `/zh` |
 | 90 秒冷静复位（4-7-8 / 4-4-6 视觉呼吸引导 + 环境白噪音） | `/reset` | `/zh/reset` |
-| 60 秒 AI 焦虑雷达自测（4 维 SVG 雷达 + 4+1 画像 + PNG 分享卡） | `/check` | `/zh/check` |
-| 本周安心忽略清单（反 FOMO 去噪周刊 + 周报订阅） | `/ignore` | `/zh/ignore` |
+| 60 秒心绪噪音雷达（4 维 SVG 雷达 + 4+1 画像 + PNG 分享卡） | `/check` | `/zh/check` |
+| 本周安心忽略清单（日常去噪短笺 + 周日来信） | `/ignore` | `/zh/ignore` |
 
 ## 文档索引（新窗口无缝衔接必读）
 
