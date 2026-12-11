@@ -32,29 +32,51 @@ const latestIssue = IGNORE_ISSUES[0];
       </div>
 
       <div class="mt-8 grid gap-5 md:grid-cols-3">
-        {/* Card 1: 90s Breathing */}
-        <a
-          href={getRoutePath(lang, 'reset')}
-          class="editorial-card group flex flex-col justify-between rounded-3xl p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/35"
-        >
+        {/* Card 1: Mindful Practice (Breath, 3-Min Space, Body Scan) */}
+        <div class="editorial-card flex flex-col justify-between rounded-3xl p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/35">
           <div>
             <span class="text-xs font-medium tracking-wide text-sage">
               {h.cards.reset.badge}
             </span>
             <h3 class="mt-2.5 font-editorial text-xl font-medium text-ink">
-              {h.cards.reset.title}
+              <a href={getRoutePath(lang, 'reset')} class="hover:text-sage-deep">
+                {h.cards.reset.title}
+              </a>
             </h3>
             <p class="mt-2.5 text-sm leading-relaxed text-slate">
               {h.cards.reset.body}
             </p>
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              <a
+                href={`${getRoutePath(lang, 'reset')}?mode=breath`}
+                class="rounded-full border border-hairline bg-linen/70 px-2.5 py-1 text-[11px] font-medium text-slate transition-colors hover:border-sage/45 hover:text-sage-deep"
+              >
+                {SITE_COPY[lang].reset.modes.breath}
+              </a>
+              <a
+                href={`${getRoutePath(lang, 'reset')}?mode=space`}
+                class="rounded-full border border-hairline bg-linen/70 px-2.5 py-1 text-[11px] font-medium text-slate transition-colors hover:border-sage/45 hover:text-sage-deep"
+              >
+                {SITE_COPY[lang].reset.modes.space}
+              </a>
+              <a
+                href={`${getRoutePath(lang, 'reset')}?mode=scan`}
+                class="rounded-full border border-hairline bg-linen/70 px-2.5 py-1 text-[11px] font-medium text-slate transition-colors hover:border-sage/45 hover:text-sage-deep"
+              >
+                {SITE_COPY[lang].reset.modes.scan}
+              </a>
+            </div>
           </div>
           <div class="mt-6 flex items-center justify-between border-t border-hairline/70 pt-3.5 text-xs">
             <span class="text-mist">{h.cards.reset.meta}</span>
-            <span class="font-medium text-sage-deep transition-transform duration-300 group-hover:translate-x-0.5">
+            <a
+              href={getRoutePath(lang, 'reset')}
+              class="font-medium text-sage-deep transition-transform duration-300 hover:translate-x-0.5"
+            >
               {h.cards.reset.cta} →
-            </span>
+            </a>
           </div>
-        </a>
+        </div>
 
         {/* Card 2: 60s Radar */}
         <a

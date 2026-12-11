@@ -21,7 +21,7 @@ export const SITE_COPY = {
     tagline: 'A quiet place to breathe, focus, and feel human again.',
     nav: {
       home: 'Desk',
-      reset: '90s Breathe',
+      reset: 'Mindful',
       check: '60s Radar',
       ignore: 'Ignore List',
       switchLabel: '中文',
@@ -39,9 +39,9 @@ export const SITE_COPY = {
           'Eight gentle questions to map where your daily mental noise comes from, discover your calm archetype, and save a shareable result card.',
       },
       reset: {
-        title: '90-Second Calm Reset — HumanCalm',
+        title: 'Mindful Practice: Breath, 3-Min Space & Body Scan — HumanCalm',
         description:
-          'Step away from screen fatigue for 90 seconds. Guided 4-7-8 breathing with live rain, forest wind, or warm pink noise right in your browser.',
+          'Three gentle guided practices in one quiet room: 90-second 4-7-8 breathing, the 3-Minute Breathing Space (Acknowledge, Gather, Expand), and a 6-zone Mindful Body Scan.',
       },
       ignore: {
         title: 'Permission to Ignore — HumanCalm',
@@ -59,11 +59,11 @@ export const SITE_COPY = {
           meta: '8 questions · ~60 sec',
         },
         reset: {
-          badge: '01 · Immediate Relief',
-          title: '90-Second Calm Reset',
-          body: 'When your chest feels tight or your mind races, step into a quiet full-screen breathing space with 4-7-8 rhythm and live rain or forest wind.',
-          cta: 'Breathe now',
-          meta: '90s or 3 min · Web Audio',
+          badge: '01 · Mindful Practice',
+          title: 'Breath, 3-Min Space & Body Scan',
+          body: 'Step out of autopilot with three guided resets: 4-7-8 breathing, the MBCT 3-Minute Breathing Space, and a 6-zone Mindful Body Scan with gentle singing-bowl chimes.',
+          cta: 'Open studio',
+          meta: '90s · 3m · 5m · Bowl Chimes',
         },
         ignore: {
           badge: '03 · Weekly De-Noising',
@@ -151,16 +151,32 @@ export const SITE_COPY = {
       cardHint: 'High-res 3:4 card · ready to keep for yourself or share with a friend.',
     },
     reset: {
-      eyebrow: 'Calm Reset',
+      eyebrow: 'Mindful Practice',
+      modes: {
+        breath: 'Breath Reset',
+        space: '3-Min Space',
+        scan: 'Body Scan',
+      },
       title: 'Step out of the rush for 90 seconds.',
       subtitle:
         'Let your shoulders drop. Follow the expanding ring and give your nervous system a quiet signal that nothing is on fire.',
+      spaceTitle: '3-Minute Breathing Space',
+      spaceSubtitle:
+        'A three-step mindful pause when feeling hurried or overwhelmed: Acknowledge → Gather → Expand.',
+      scanTitle: 'Mindful Body Scan',
+      scanSubtitle:
+        'Follow the warm light softly from forehead to feet, releasing tension one quiet region at a time.',
       durationLabel: 'Duration',
       rhythmLabel: 'Rhythm',
+      chimeLabel: 'Step Chime',
+      chimeOn: 'Bowl On',
+      chimeOff: 'Silent',
+      spaceDurationPill: '3 min (3 × 1m)',
       soundLabel: 'Ambient Sound',
       durations: {
         short: '90s',
         long: '3 min',
+        deep: '5 min',
       },
       rhythms: {
         deep: '4-7-8',
@@ -178,17 +194,23 @@ export const SITE_COPY = {
         hold: 'Hold gently',
         exhale: 'Release slowly',
       },
-      startBtn: 'Begin Reset',
+      startBtn: 'Begin Practice',
       pauseBtn: 'Pause',
       resumeBtn: 'Resume',
       stopBtn: 'End early',
       cycleLabel: 'Cycle',
       remainingLabel: 'remaining',
-      doneEyebrow: 'Reset Complete',
+      doneEyebrow: 'Practice Complete',
       doneTitle: 'You slowed down.',
       doneBody:
         'Nothing urgent broke while you breathed. Before diving back into screens, try closing three tabs you don’t really need today.',
-      againBtn: 'Breathe another 90s',
+      spaceDoneTitle: 'You stepped out of autopilot.',
+      spaceDoneBody:
+        'Thoughts did not vanish and feelings were not suppressed — you simply paused and stopped being swept away by them.',
+      scanDoneTitle: 'Your body has permission to rest.',
+      scanDoneBody:
+        'From forehead to feet, your nervous system just received a clear signal of ease. Carry this softer jaw and lower shoulders back into your day.',
+      againBtn: 'Practice again',
       ignoreBtn: 'Read Permission to Ignore',
       homeBtn: 'Back to Desk',
     },
@@ -228,7 +250,7 @@ export const SITE_COPY = {
     tagline: '喧嚣生活里的一间安静房间：呼吸、专注、找回人的节奏。',
     nav: {
       home: '冷静工作台',
-      reset: '90 秒呼吸',
+      reset: '正念练习',
       check: '心绪雷达',
       ignore: '忽略清单',
       switchLabel: 'EN',
@@ -246,9 +268,9 @@ export const SITE_COPY = {
           '8 道温和诚实的选择题，拆解信息过载、节奏紧绷、精力透支与边界失衡四个维度，生成专属雷达画像与可保存的 PNG 卡片。',
       },
       reset: {
-        title: '90 秒冷静复位 — HumanCalm',
+        title: '正念练习室：呼吸复位 · 3 分钟呼吸空间 · 身体扫描 — HumanCalm',
         description:
-          '心慌、思绪纷乱或看屏幕太累时随时打开：4-7-8 视觉呼吸引导与浏览器实时合成的轻雨、林风、暖粉噪。',
+          '三种科学温和的日常静心练习：90 秒 4-7-8 呼吸引导、经典 MBCT 3 分钟呼吸空间（敞开/收拢/拓展）与 6 部位正念身体扫描，配柔和颂钵音与实时白噪音。',
       },
       ignore: {
         title: '本周安心忽略清单 — HumanCalm',
@@ -266,11 +288,11 @@ export const SITE_COPY = {
           meta: '8 道题 · 约 60 秒',
         },
         reset: {
-          badge: '01 · 即刻降温',
-          title: '90 秒冷静复位',
-          body: '感到胸口发紧、脑子嗡嗡响或刷手机很累时随时打开。柔和的 4-7-8 视觉呼吸引导，搭配实时合成的轻雨、林风与暖粉噪，帮神经系统立刻慢下来。',
-          cta: '现在静一静',
-          meta: '90 秒 / 3 分钟 · 实时白噪音',
+          badge: '01 · 正念减压',
+          title: '呼吸复位 · 3 分钟空间 · 身体扫描',
+          body: '烦躁混乱或陷入自动驾驶时按下暂停键：内置 4-7-8 呼吸、经典 3 分钟呼吸空间（敞开→收拢→拓展）与 6 部位正念身体扫描，支持闭眼颂钵跟练。',
+          cta: '进入练习室',
+          meta: '90秒 · 3分钟 · 5分钟 · 颂钵音',
         },
         ignore: {
           badge: '03 · 每周去噪',
@@ -358,16 +380,32 @@ export const SITE_COPY = {
       cardHint: '高清 3:4 竖版卡片 · 适合留给自己提醒，或分享给身边的朋友。',
     },
     reset: {
-      eyebrow: '冷静复位器',
+      eyebrow: '正念练习室',
+      modes: {
+        breath: '呼吸复位',
+        space: '3 分钟空间',
+        scan: '身体扫描',
+      },
       title: '从匆忙里抽身 90 秒。',
       subtitle:
         '轻轻放下耸起的肩膀，跟随眼前舒展的光环呼吸，给紧绷的身体一个温柔的信号：此刻没有什么着火的事。',
+      spaceTitle: '3 分钟呼吸空间',
+      spaceSubtitle:
+        '烦躁混乱或陷入自动驾驶时的暂停键：1 敞开觉察 → 2 收拢聚焦 → 3 拓展全身。',
+      scanTitle: '正念身体扫描',
+      scanSubtitle:
+        '跟随柔和光带自额头缓缓流向脚底，逐一松开身体里不易察觉的紧绷。',
       durationLabel: '时长',
       rhythmLabel: '节律',
+      chimeLabel: '阶段颂钵音',
+      chimeOn: '开启',
+      chimeOff: '关闭',
+      spaceDurationPill: '3 分钟（3 × 1 分）',
       soundLabel: '环境音',
       durations: {
         short: '90 秒',
         long: '3 分钟',
+        deep: '5 分钟',
       },
       rhythms: {
         deep: '4-7-8',
@@ -385,17 +423,23 @@ export const SITE_COPY = {
         hold: '轻柔屏息',
         exhale: '慢慢呼出',
       },
-      startBtn: '开始复位',
+      startBtn: '开始练习',
       pauseBtn: '暂停',
       resumeBtn: '继续',
       stopBtn: '提前结束',
       cycleLabel: '第',
       remainingLabel: '剩余',
-      doneEyebrow: '复位完成',
+      doneEyebrow: '练习完成',
       doneTitle: '你刚刚慢了下来。',
       doneBody:
         '深呼吸的这 90 秒里，世界并没有落下什么紧要的事。回到屏幕前之前，试着顺手关掉三个现在不需要的标签页吧。',
-      againBtn: '再静 90 秒',
+      spaceDoneTitle: '你刚刚跳出了自动驾驶。',
+      spaceDoneBody:
+        '念头并没有消失，情绪也没有被压制——只是我们不再被它自动裹挟。带着这份清明的旁观感，从容决定下一步吧。',
+      scanDoneTitle: '身体刚刚收到了一份真正的休息。',
+      scanDoneBody:
+        '从眉心到脚底，紧绷已经一点点松开。带着松开的牙关与下沉的双肩，不慌不忙地回到日常里吧。',
+      againBtn: '再练一轮',
       ignoreBtn: '看本周安心忽略清单',
       homeBtn: '返回工作台',
     },

@@ -1,5 +1,7 @@
 ---
 import { SITE_COPY, getRoutePath, type Lang } from '../data/i18n';
+import { BODY_SCAN_ZONES, BREATHING_SPACE_STEPS } from '../data/mindfulness';
+import { t } from '../data/quiz';
 
 interface Props {
   lang: Lang;
@@ -12,47 +14,101 @@ const homeHref = getRoutePath(lang, 'home');
 ---
 
 <div
-  class="mx-auto flex min-h-[calc(100dvh-116px)] max-w-3xl flex-col items-center justify-center px-4 py-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:min-h-[calc(100vh-88px)] sm:px-8 sm:py-12"
+  class="mx-auto flex min-h-[calc(100dvh-116px)] max-w-3xl flex-col items-center justify-center px-4 py-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:min-h-[calc(100vh-88px)] sm:px-8 sm:py-10"
   data-reset-app
   data-lang={lang}
 >
   {/* Active / Ready Stage */}
   <div class="w-full text-center" data-reset-stage>
-    <header class="calm-reveal mx-auto max-w-xl" data-reset-intro>
-      <p class="text-[11px] font-medium tracking-widest text-sage uppercase sm:text-xs">
-        {r.eyebrow}
-      </p>
-      <h1 class="mt-2 font-editorial text-2xl font-medium text-ink sm:mt-2.5 sm:text-4xl">
+    {/* Top 3-Mode Practice Switcher */}
+    <div
+      class="calm-reveal mx-auto grid max-w-md grid-cols-3 gap-1 rounded-2xl border border-hairline bg-parchment/80 p-1"
+      role="tablist"
+      aria-label={r.eyebrow}
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected="true"
+        data-practice-tab="breath"
+        class="cursor-pointer rounded-xl bg-alabaster px-2 py-2 text-xs font-semibold whitespace-nowrap text-sage-deep shadow-[0_1px_2px_rgba(30,36,33,0.06)] transition-all"
+      >
+        {r.modes.breath}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-practice-tab="space"
+        class="cursor-pointer rounded-xl px-2 py-2 text-xs font-medium whitespace-nowrap text-slate transition-all hover:text-ink"
+      >
+        {r.modes.space}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-practice-tab="scan"
+        class="cursor-pointer rounded-xl px-2 py-2 text-xs font-medium whitespace-nowrap text-slate transition-all hover:text-ink"
+      >
+        {r.modes.scan}
+      </button>
+    </div>
+
+    {/* Mode Header */}
+    <header class="calm-reveal mx-auto mt-5 max-w-xl" data-reset-intro>
+      <h1
+        data-mode-title
+        class="font-editorial text-2xl font-medium text-ink sm:text-4xl"
+      >
         {r.title}
       </h1>
-      <p class="mt-2 text-xs leading-relaxed text-slate sm:mt-2.5 sm:text-base">
+      <p
+        data-mode-subtitle
+        class="mt-1.5 text-xs leading-relaxed text-slate sm:mt-2 sm:text-base"
+      >
         {r.subtitle}
       </p>
     </header>
 
-    {/* Center Breathing Visual */}
-    <div class="relative mx-auto my-6 flex h-56 w-56 items-center justify-center sm:my-12 sm:h-80 sm:w-80">
-      {/* Soft Outer Aura */}
+    {/* 3-Minute Breathing Space Step Indicator (visible only in 'space' mode) */}
+    <div
+      data-space-steps
+      class="mx-auto mt-4 hidden max-w-md grid-cols-3 gap-2"
+    >
+      {BREATHING_SPACE_STEPS.map((step, idx) => (
+        <div
+          data-space-pill={idx}
+          class="rounded-full border border-hairline bg-alabaster/80 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-mist transition-all"
+        >
+          {t(step.shortLabel, lang)}
+        </div>
+      ))}
+    </div>
+
+    {/* VISUAL PANEL A: Breathing & 3-Min Space Halo */}
+    <div
+      data-visual-orb
+      class="relative mx-auto my-5 flex h-56 w-56 items-center justify-center sm:my-9 sm:h-72 sm:w-72"
+    >
       <div
         data-ring-outer
         class="pointer-events-none absolute inset-0 rounded-full border border-sage/20 bg-sage/[0.06] will-change-transform"
         style="transform: scale(0.72);"
       ></div>
-      {/* Mid Breath Ring */}
       <div
         data-ring-mid
         class="pointer-events-none absolute inset-5 rounded-full border border-sage/30 bg-sage/[0.11] will-change-transform sm:inset-6"
         style="transform: scale(0.74);"
       ></div>
-      {/* Serene Inner Core */}
       <div
         data-ring-core
-        class="relative flex h-36 w-36 flex-col items-center justify-center rounded-full border border-sage/25 bg-alabaster/95 shadow-sm will-change-transform sm:h-44 sm:w-44"
+        class="relative flex h-36 w-36 flex-col items-center justify-center rounded-full border border-sage/25 bg-alabaster/95 px-3 shadow-sm will-change-transform sm:h-44 sm:w-44"
         style="transform: scale(0.92);"
       >
         <span
           data-phase-label
-          class="font-editorial text-lg font-medium text-ink sm:text-2xl"
+          class="font-editorial text-lg leading-tight font-medium text-ink sm:text-2xl"
         >
           {r.phases.ready}
         </span>
@@ -67,12 +123,135 @@ const homeHref = getRoutePath(lang, 'home');
       </div>
     </div>
 
+    {/* Guided Prompt Text for 3-Minute Breathing Space */}
+    <div
+      data-space-prompt-box
+      class="mx-auto mb-5 hidden max-w-lg rounded-2xl border border-hairline/80 bg-alabaster/90 px-5 py-3.5 text-center"
+    >
+      <p
+        data-space-prompt
+        class="font-editorial text-base leading-relaxed text-ink sm:text-lg"
+      >
+        {t(BREATHING_SPACE_STEPS[0].subtitle, lang)}
+      </p>
+    </div>
+
+    {/* VISUAL PANEL B: Mindful Body Scan Silhouette + Zone Cue */}
+    <div
+      data-visual-scan
+      class="editorial-card mx-auto my-5 hidden max-w-2xl rounded-3xl p-5 sm:my-7 sm:p-7"
+    >
+      <div class="grid items-center gap-5 sm:grid-cols-12 sm:gap-6">
+        {/* Minimalist Meditative Silhouette SVG */}
+        <div class="flex justify-center sm:col-span-5">
+          <svg
+            viewBox="0 0 180 255"
+            class="h-48 w-auto sm:h-60"
+            role="img"
+            aria-label={r.modes.scan}
+          >
+            <defs>
+              <radialGradient id={`scanGlow-${lang}`} cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#4A6B5D" stop-opacity="0.42" />
+                <stop offset="60%" stop-color="#4A6B5D" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="#4A6B5D" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            {/* Moving Botanical Aura Glow */}
+            <ellipse
+              data-scan-glow
+              cx="90"
+              cy="42"
+              rx="38"
+              ry="26"
+              fill={`url(#scanGlow-${lang})`}
+              style="transition: cy 0.9s cubic-bezier(0.22, 1, 0.36, 1), rx 0.9s ease, ry 0.9s ease;"
+            />
+
+            {/* Serene Abstract Seated/Standing Human Form */}
+            <g
+              fill="none"
+              stroke="#5C6661"
+              stroke-opacity="0.48"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              {/* Head */}
+              <circle cx="90" cy="42" r="19" />
+              {/* Neck */}
+              <path d="M83 61 C83 69, 82 74, 76 78" />
+              <path d="M97 61 C97 69, 98 74, 104 78" />
+              {/* Shoulders & Arms */}
+              <path d="M76 78 C55 83, 44 98, 42 126 C40 144, 44 162, 54 171" />
+              <path d="M104 78 C125 83, 136 98, 138 126 C140 144, 136 162, 126 171" />
+              {/* Torso */}
+              <path d="M62 104 C60 132, 62 158, 66 178" />
+              <path d="M118 104 C120 132, 118 158, 114 178" />
+              {/* Meditative Seated Legs / Grounded Base */}
+              <path d="M66 178 C42 190, 32 212, 46 226 C64 236, 116 236, 134 226 C148 212, 138 190, 114 178" />
+              <path d="M58 212 C76 202, 104 202, 122 212" stroke-opacity="0.32" />
+            </g>
+
+            {/* 6 Subtle Zone Anchor Dots */}
+            {BODY_SCAN_ZONES.map((zone, idx) => (
+              <circle
+                data-scan-dot={idx}
+                cx="90"
+                cy={zone.y}
+                r="3.2"
+                fill="#E6E2D8"
+                stroke="#4A6B5D"
+                stroke-opacity="0.4"
+                stroke-width="1.2"
+                style="transition: r 0.4s ease, fill 0.4s ease;"
+              />
+            ))}
+          </svg>
+        </div>
+
+        {/* Active Zone Details & Cue */}
+        <div class="text-center sm:col-span-7 sm:text-left">
+          <div class="inline-flex items-center gap-2 rounded-full bg-sage-soft px-3 py-1 text-[11px] font-medium text-sage-deep">
+            <span data-scan-step-badge>1 / 6</span>
+            <span>·</span>
+            <span data-scan-timer class="tabular-nums">3:00</span>
+          </div>
+
+          <h2
+            data-scan-zone-title
+            class="mt-3 font-editorial text-2xl font-medium text-ink sm:text-3xl"
+          >
+            {t(BODY_SCAN_ZONES[0].label, lang)}
+          </h2>
+
+          <p
+            data-scan-zone-cue
+            class="mt-2.5 text-sm leading-relaxed text-slate sm:text-base"
+          >
+            {t(BODY_SCAN_ZONES[0].cue, lang)}
+          </p>
+
+          {/* 6-step Progress Strip */}
+          <div class="mt-5 grid grid-cols-6 gap-1.5" aria-hidden="true">
+            {BODY_SCAN_ZONES.map((_, idx) => (
+              <div
+                data-scan-bar={idx}
+                class="h-1.5 rounded-full bg-parchment transition-colors duration-500"
+              ></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
     {/* Primary Playback Controls */}
     <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
       <button
         type="button"
         data-start-btn
-        class="calm-btn-primary inline-flex min-w-[156px] cursor-pointer items-center justify-center rounded-full px-7 py-3 text-sm font-medium sm:py-3.5"
+        class="calm-btn-primary inline-flex min-w-[160px] cursor-pointer items-center justify-center rounded-full px-7 py-3 text-sm font-medium sm:py-3.5"
       >
         {r.startBtn}
       </button>
@@ -94,15 +273,17 @@ const homeHref = getRoutePath(lang, 'home');
       </button>
     </div>
 
-    {/* Calm Settings Bar */}
-    <div class="editorial-card mx-auto mt-6 max-w-2xl rounded-3xl p-4 sm:mt-10 sm:p-6">
+    {/* Unified Mode-Aware Settings Card */}
+    <div class="editorial-card mx-auto mt-6 max-w-2xl rounded-3xl p-4 sm:mt-8 sm:p-6">
       <div class="grid grid-cols-2 gap-4 text-left sm:grid-cols-3 sm:gap-5">
-        {/* Duration */}
+        {/* Column 1: Duration (Breath: 90s/3m | Space: 3m fixed | Scan: 3m/5m) */}
         <div>
           <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
             {r.durationLabel}
           </p>
-          <div class="mt-2 flex gap-1.5 sm:mt-2.5 sm:gap-2" role="group" aria-label={r.durationLabel}>
+
+          {/* Breath Duration */}
+          <div data-opt-breath-dur class="mt-2 flex gap-1.5 sm:mt-2.5 sm:gap-2">
             <button
               type="button"
               data-duration="90"
@@ -118,14 +299,41 @@ const homeHref = getRoutePath(lang, 'home');
               {r.durations.long}
             </button>
           </div>
+
+          {/* 3-Min Space Duration */}
+          <div data-opt-space-dur class="mt-2 hidden sm:mt-2.5">
+            <span class="inline-flex w-full items-center justify-center rounded-full border border-sage/40 bg-sage-soft/70 px-3 py-1.5 text-[11px] font-medium text-sage-deep sm:text-xs">
+              {r.spaceDurationPill}
+            </span>
+          </div>
+
+          {/* Body Scan Duration */}
+          <div data-opt-scan-dur class="mt-2 hidden gap-1.5 sm:mt-2.5 sm:gap-2">
+            <button
+              type="button"
+              data-scan-duration="180"
+              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-3 sm:text-xs"
+            >
+              {r.durations.long}
+            </button>
+            <button
+              type="button"
+              data-scan-duration="300"
+              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-3 sm:text-xs"
+            >
+              {r.durations.deep}
+            </button>
+          </div>
         </div>
 
-        {/* Rhythm */}
+        {/* Column 2: Rhythm (for Breath) OR Singing Bowl Chime Toggle (for Space & Scan) */}
         <div>
-          <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
+          <p data-col2-label class="text-[11px] font-medium tracking-wider text-mist uppercase">
             {r.rhythmLabel}
           </p>
-          <div class="mt-2 flex gap-1.5 sm:mt-2.5 sm:gap-2" role="group" aria-label={r.rhythmLabel}>
+
+          {/* Breath Rhythm */}
+          <div data-opt-breath-rhythm class="mt-2 flex gap-1.5 sm:mt-2.5 sm:gap-2">
             <button
               type="button"
               data-rhythm="deep"
@@ -141,9 +349,27 @@ const homeHref = getRoutePath(lang, 'home');
               {r.rhythms.gentle}
             </button>
           </div>
+
+          {/* Chime Toggle for Space & Body Scan */}
+          <div data-opt-chime class="mt-2 hidden gap-1.5 sm:mt-2.5 sm:gap-2">
+            <button
+              type="button"
+              data-chime="on"
+              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-3 sm:text-xs"
+            >
+              {r.chimeOn}
+            </button>
+            <button
+              type="button"
+              data-chime="off"
+              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-3 sm:text-xs"
+            >
+              {r.chimeOff}
+            </button>
+          </div>
         </div>
 
-        {/* Soundscape */}
+        {/* Column 3: Ambient Soundscape */}
         <div class="col-span-2 sm:col-span-1">
           <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
             {r.soundLabel}
@@ -185,7 +411,7 @@ const homeHref = getRoutePath(lang, 'home');
 
   {/* Completion Stage */}
   <div
-    class="editorial-card hidden w-full max-w-xl rounded-[2rem] p-8 text-center sm:p-12"
+    class="editorial-card hidden w-full max-w-xl rounded-3xl p-7 text-center sm:rounded-[2rem] sm:p-12"
     data-done-stage
   >
     <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sage-soft text-sage-deep">
@@ -206,24 +432,30 @@ const homeHref = getRoutePath(lang, 'home');
     <p class="mt-5 text-xs font-medium tracking-widest text-sage uppercase">
       {r.doneEyebrow}
     </p>
-    <h2 class="mt-2 font-editorial text-3xl font-medium text-ink sm:text-4xl">
+    <h2
+      data-done-title
+      class="mt-2 font-editorial text-3xl font-medium text-ink sm:text-4xl"
+    >
       {r.doneTitle}
     </h2>
-    <p class="mt-4 text-sm leading-relaxed text-slate sm:text-base">
+    <p
+      data-done-body
+      class="mt-4 text-sm leading-relaxed text-slate sm:text-base"
+    >
       {r.doneBody}
     </p>
 
-    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+    <div class="mt-8 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
       <button
         type="button"
         data-again-btn
-        class="calm-btn-primary cursor-pointer rounded-full px-6 py-3 text-sm font-medium"
+        class="calm-btn-primary w-full cursor-pointer rounded-full px-6 py-3 text-sm font-medium sm:w-auto"
       >
         {r.againBtn}
       </button>
       <a
         href={ignoreHref}
-        class="calm-btn-secondary rounded-full px-5 py-3 text-sm font-medium"
+        class="calm-btn-secondary w-full rounded-full px-5 py-3 text-sm font-medium sm:w-auto"
       >
         {r.ignoreBtn}
       </a>
@@ -239,6 +471,12 @@ const homeHref = getRoutePath(lang, 'home');
 
 <script>
   import { SITE_COPY, type Lang } from '../data/i18n';
+  import {
+    BODY_SCAN_ZONES,
+    BREATHING_SPACE_STEPS,
+    type PracticeMode,
+  } from '../data/mindfulness';
+  import { t } from '../data/quiz';
   import { CalmAudioEngine, type SoundMode } from '../lib/audio';
 
   const root = document.querySelector<HTMLElement>('[data-reset-app]');
@@ -248,6 +486,20 @@ const homeHref = getRoutePath(lang, 'home');
 
     const resetStage = root.querySelector<HTMLElement>('[data-reset-stage]');
     const doneStage = root.querySelector<HTMLElement>('[data-done-stage]');
+    const doneTitle = root.querySelector<HTMLElement>('[data-done-title]');
+    const doneBody = root.querySelector<HTMLElement>('[data-done-body]');
+
+    const tabBtns = root.querySelectorAll<HTMLButtonElement>('[data-practice-tab]');
+    const modeTitleEl = root.querySelector<HTMLElement>('[data-mode-title]');
+    const modeSubtitleEl = root.querySelector<HTMLElement>('[data-mode-subtitle]');
+
+    const visualOrb = root.querySelector<HTMLElement>('[data-visual-orb]');
+    const visualScan = root.querySelector<HTMLElement>('[data-visual-scan]');
+    const spaceStepsEl = root.querySelector<HTMLElement>('[data-space-steps]');
+    const spacePromptBox = root.querySelector<HTMLElement>('[data-space-prompt-box]');
+    const spacePromptEl = root.querySelector<HTMLElement>('[data-space-prompt]');
+    const spacePills = root.querySelectorAll<HTMLElement>('[data-space-pill]');
+
     const outerRing = root.querySelector<HTMLElement>('[data-ring-outer]');
     const midRing = root.querySelector<HTMLElement>('[data-ring-mid]');
     const coreRing = root.querySelector<HTMLElement>('[data-ring-core]');
@@ -255,13 +507,30 @@ const homeHref = getRoutePath(lang, 'home');
     const phaseCount = root.querySelector<HTMLElement>('[data-phase-count]');
     const sessionMeta = root.querySelector<HTMLElement>('[data-session-meta]');
 
+    const scanGlow = root.querySelector<SVGEllipseElement>('[data-scan-glow]');
+    const scanStepBadge = root.querySelector<HTMLElement>('[data-scan-step-badge]');
+    const scanTimerEl = root.querySelector<HTMLElement>('[data-scan-timer]');
+    const scanZoneTitle = root.querySelector<HTMLElement>('[data-scan-zone-title]');
+    const scanZoneCue = root.querySelector<HTMLElement>('[data-scan-zone-cue]');
+    const scanDots = root.querySelectorAll<SVGCircleElement>('[data-scan-dot]');
+    const scanBars = root.querySelectorAll<HTMLElement>('[data-scan-bar]');
+
+    const optBreathDur = root.querySelector<HTMLElement>('[data-opt-breath-dur]');
+    const optSpaceDur = root.querySelector<HTMLElement>('[data-opt-space-dur]');
+    const optScanDur = root.querySelector<HTMLElement>('[data-opt-scan-dur]');
+    const col2Label = root.querySelector<HTMLElement>('[data-col2-label]');
+    const optBreathRhythm = root.querySelector<HTMLElement>('[data-opt-breath-rhythm]');
+    const optChime = root.querySelector<HTMLElement>('[data-opt-chime]');
+
     const startBtn = root.querySelector<HTMLButtonElement>('[data-start-btn]');
     const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause-btn]');
     const stopBtn = root.querySelector<HTMLButtonElement>('[data-stop-btn]');
     const againBtn = root.querySelector<HTMLButtonElement>('[data-again-btn]');
 
     const durationBtns = root.querySelectorAll<HTMLButtonElement>('[data-duration]');
+    const scanDurationBtns = root.querySelectorAll<HTMLButtonElement>('[data-scan-duration]');
     const rhythmBtns = root.querySelectorAll<HTMLButtonElement>('[data-rhythm]');
+    const chimeBtns = root.querySelectorAll<HTMLButtonElement>('[data-chime]');
     const soundBtns = root.querySelectorAll<HTMLButtonElement>('[data-sound]');
 
     const audio = new CalmAudioEngine();
@@ -272,13 +541,18 @@ const homeHref = getRoutePath(lang, 'home');
       gentle: { inhale: 4, hold: 4, exhale: 6 },
     };
 
-    let durationSec = 90;
+    let mode: PracticeMode = 'breath';
+    let breathDurationSec = 90;
+    let scanDurationSec = 180;
     let rhythmKey: RhythmKey = 'deep';
+    let chimeEnabled = true;
+
     let running = false;
     let paused = false;
     let elapsedMs = 0;
     let lastFrameTs = 0;
     let rafId = 0;
+    let lastStageIdx = -1;
 
     const ACTIVE_PILL = 'border-sage bg-sage-soft text-sage-deep';
     const IDLE_PILL = 'border-hairline bg-linen/60 text-slate hover:border-sage/40';
@@ -293,6 +567,12 @@ const homeHref = getRoutePath(lang, 'home');
         ACTIVE_PILL.split(' ').forEach((c) => btn.classList.toggle(c, active));
         IDLE_PILL.split(' ').forEach((c) => btn.classList.toggle(c, !active));
       });
+    }
+
+    function getActiveDurationSec(): number {
+      if (mode === 'breath') return breathDurationSec;
+      if (mode === 'space') return 180;
+      return scanDurationSec;
     }
 
     function formatTime(seconds: number): string {
@@ -312,20 +592,158 @@ const homeHref = getRoutePath(lang, 'home');
       if (coreRing) coreRing.style.transform = `scale(${(0.9 + (scale - 0.72) * 0.25).toFixed(4)})`;
     }
 
-    function resetVisualsToIdle() {
-      applyVisualScale(0.72);
-      if (phaseLabel) phaseLabel.textContent = copy.phases.ready;
-      if (phaseCount) phaseCount.textContent = '';
-      if (sessionMeta) sessionMeta.textContent = formatTime(durationSec);
+    function renderScanZone(idx: number, remainingSec: number) {
+      const safeIdx = Math.max(0, Math.min(BODY_SCAN_ZONES.length - 1, idx));
+      const zone = BODY_SCAN_ZONES[safeIdx];
+
+      if (scanGlow) {
+        scanGlow.setAttribute('cy', String(zone.y));
+        scanGlow.setAttribute('rx', String(zone.rx));
+        scanGlow.setAttribute('ry', String(zone.ry));
+      }
+      if (scanStepBadge) scanStepBadge.textContent = `${safeIdx + 1} / ${BODY_SCAN_ZONES.length}`;
+      if (scanTimerEl) scanTimerEl.textContent = formatTime(remainingSec);
+      if (scanZoneTitle) scanZoneTitle.textContent = t(zone.label, lang);
+      if (scanZoneCue) scanZoneCue.textContent = t(zone.cue, lang);
+
+      scanDots.forEach((dot, i) => {
+        const isCurrent = i === safeIdx;
+        const isDone = i < safeIdx;
+        dot.setAttribute('r', isCurrent ? '5.2' : '3.2');
+        dot.setAttribute('fill', isCurrent ? '#4A6B5D' : isDone ? '#9FB5AA' : '#E6E2D8');
+      });
+
+      scanBars.forEach((bar, i) => {
+        bar.classList.toggle('bg-sage', i === safeIdx);
+        bar.classList.toggle('bg-sage/45', i < safeIdx);
+        bar.classList.toggle('bg-parchment', i > safeIdx);
+      });
     }
 
-    function finishSession(withChime: boolean) {
+    function renderSpaceStep(stepIdx: number, promptIdx: number) {
+      const step = BREATHING_SPACE_STEPS[stepIdx] ?? BREATHING_SPACE_STEPS[0];
+      if (spacePromptEl) {
+        spacePromptEl.textContent = t(step.prompts[promptIdx] ?? step.prompts[0], lang);
+      }
+
+      spacePills.forEach((pill, i) => {
+        const active = i === stepIdx;
+        const past = i < stepIdx;
+        pill.classList.toggle('border-sage', active);
+        pill.classList.toggle('bg-sage-soft', active);
+        pill.classList.toggle('text-sage-deep', active);
+        pill.classList.toggle('border-hairline', !active);
+        pill.classList.toggle('bg-alabaster/80', !active);
+        pill.classList.toggle('text-slate', past);
+        pill.classList.toggle('text-mist', !active && !past);
+      });
+    }
+
+    function resetVisualsToIdle() {
+      lastStageIdx = -1;
+      const dur = getActiveDurationSec();
+      applyVisualScale(mode === 'space' ? 0.96 : 0.72);
+
+      if (phaseLabel) phaseLabel.textContent = copy.phases.ready;
+      if (phaseCount) phaseCount.textContent = '';
+      if (sessionMeta) sessionMeta.textContent = formatTime(dur);
+
+      if (mode === 'space') {
+        if (spacePromptEl) {
+          spacePromptEl.textContent = t(BREATHING_SPACE_STEPS[0].subtitle, lang);
+        }
+        spacePills.forEach((pill) => {
+          pill.classList.remove('border-sage', 'bg-sage-soft', 'text-sage-deep', 'text-slate');
+          pill.classList.add('border-hairline', 'bg-alabaster/80', 'text-mist');
+        });
+      }
+
+      if (mode === 'scan') {
+        renderScanZone(0, dur);
+      }
+    }
+
+    function switchMode(nextMode: PracticeMode) {
+      if (running) {
+        finishSession(false);
+      }
+      mode = nextMode;
+
+      // Update tabs
+      tabBtns.forEach((btn) => {
+        const active = btn.dataset.practiceTab === mode;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('bg-alabaster', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-sage-deep', active);
+        btn.classList.toggle('shadow-[0_1px_2px_rgba(30,36,33,0.06)]', active);
+        btn.classList.toggle('font-medium', !active);
+        btn.classList.toggle('text-slate', !active);
+      });
+
+      // Update Mode Copy
+      if (modeTitleEl) {
+        modeTitleEl.textContent =
+          mode === 'breath'
+            ? copy.title
+            : mode === 'space'
+              ? copy.spaceTitle
+              : copy.scanTitle;
+      }
+      if (modeSubtitleEl) {
+        modeSubtitleEl.textContent =
+          mode === 'breath'
+            ? copy.subtitle
+            : mode === 'space'
+              ? copy.spaceSubtitle
+              : copy.scanSubtitle;
+      }
+
+      // Toggle Visual Panels
+      const isScan = mode === 'scan';
+      const isSpace = mode === 'space';
+      visualOrb?.classList.toggle('hidden', isScan);
+      visualOrb?.classList.toggle('flex', !isScan);
+      visualScan?.classList.toggle('hidden', !isScan);
+
+      spaceStepsEl?.classList.toggle('hidden', !isSpace);
+      spaceStepsEl?.classList.toggle('grid', isSpace);
+      spacePromptBox?.classList.toggle('hidden', !isSpace);
+
+      // Toggle Settings Controls
+      optBreathDur?.classList.toggle('hidden', mode !== 'breath');
+      optBreathDur?.classList.toggle('flex', mode === 'breath');
+
+      optSpaceDur?.classList.toggle('hidden', !isSpace);
+
+      optScanDur?.classList.toggle('hidden', !isScan);
+      optScanDur?.classList.toggle('flex', isScan);
+
+      optBreathRhythm?.classList.toggle('hidden', mode !== 'breath');
+      optBreathRhythm?.classList.toggle('flex', mode === 'breath');
+
+      optChime?.classList.toggle('hidden', mode === 'breath');
+      optChime?.classList.toggle('flex', mode !== 'breath');
+
+      if (col2Label) {
+        col2Label.textContent = mode === 'breath' ? copy.rhythmLabel : copy.chimeLabel;
+      }
+
+      doneStage?.classList.add('hidden');
+      resetStage?.classList.remove('hidden');
+      resetVisualsToIdle();
+    }
+
+    function finishSession(completed: boolean) {
       running = false;
       paused = false;
       if (rafId) cancelAnimationFrame(rafId);
 
-      if (withChime) {
-        audio.playGentleChime();
+      if (completed) {
+        const shouldChime = mode === 'breath' ? audio.getMode() !== 'off' : chimeEnabled;
+        if (shouldChime) {
+          audio.playGentleChime(true);
+        }
       }
       audio.stop();
       setPillStates(soundBtns, 'data-sound', 'off');
@@ -334,7 +752,23 @@ const homeHref = getRoutePath(lang, 'home');
       pauseBtn?.classList.add('hidden');
       stopBtn?.classList.add('hidden');
 
-      if (withChime) {
+      if (completed) {
+        if (doneTitle) {
+          doneTitle.textContent =
+            mode === 'space'
+              ? copy.spaceDoneTitle
+              : mode === 'scan'
+                ? copy.scanDoneTitle
+                : copy.doneTitle;
+        }
+        if (doneBody) {
+          doneBody.textContent =
+            mode === 'space'
+              ? copy.spaceDoneBody
+              : mode === 'scan'
+                ? copy.scanDoneBody
+                : copy.doneBody;
+        }
         resetStage?.classList.add('hidden');
         doneStage?.classList.remove('hidden');
       } else {
@@ -354,48 +788,99 @@ const homeHref = getRoutePath(lang, 'home');
       lastFrameTs = now;
       elapsedMs += dt;
 
-      const totalMs = durationSec * 1000;
+      const totalSec = getActiveDurationSec();
+      const totalMs = totalSec * 1000;
       if (elapsedMs >= totalMs) {
         finishSession(true);
         return;
       }
 
-      const { inhale, hold, exhale } = RHYTHMS[rhythmKey];
-      const cycleSec = inhale + hold + exhale;
       const elapsedSec = elapsedMs / 1000;
-      const cyclePos = elapsedSec % cycleSec;
-      const cycleNum = Math.floor(elapsedSec / cycleSec) + 1;
+      const remainingSec = (totalMs - elapsedMs) / 1000;
 
-      let scale = 0.72;
-      let phaseText: string = copy.phases.inhale;
-      let phaseRemaining = inhale;
+      if (mode === 'breath') {
+        const { inhale, hold, exhale } = RHYTHMS[rhythmKey];
+        const cycleSec = inhale + hold + exhale;
+        const cyclePos = elapsedSec % cycleSec;
+        const cycleNum = Math.floor(elapsedSec / cycleSec) + 1;
 
-      if (cyclePos < inhale) {
-        const progress = cyclePos / inhale;
-        scale = 0.72 + easeInOutSine(progress) * 0.36;
-        phaseText = copy.phases.inhale;
-        phaseRemaining = Math.ceil(inhale - cyclePos);
-      } else if (cyclePos < inhale + hold) {
-        const holdPos = (cyclePos - inhale) / hold;
-        scale = 1.08 + Math.sin(holdPos * Math.PI) * 0.02;
-        phaseText = copy.phases.hold;
-        phaseRemaining = Math.ceil(inhale + hold - cyclePos);
-      } else {
-        const exhalePos = (cyclePos - inhale - hold) / exhale;
-        scale = 1.08 - easeInOutSine(exhalePos) * 0.36;
-        phaseText = copy.phases.exhale;
-        phaseRemaining = Math.ceil(cycleSec - cyclePos);
-      }
+        let scale = 0.72;
+        let phaseText: string = copy.phases.inhale;
+        let phaseRemaining = inhale;
 
-      applyVisualScale(scale);
-      if (phaseLabel) phaseLabel.textContent = phaseText;
-      if (phaseCount) phaseCount.textContent = String(Math.max(1, phaseRemaining));
-      if (sessionMeta) {
-        const rem = formatTime((totalMs - elapsedMs) / 1000);
-        sessionMeta.textContent =
-          lang === 'zh'
-            ? `第 ${cycleNum} 轮 · 剩余 ${rem}`
-            : `Cycle ${cycleNum} · ${rem}`;
+        if (cyclePos < inhale) {
+          scale = 0.72 + easeInOutSine(cyclePos / inhale) * 0.36;
+          phaseText = copy.phases.inhale;
+          phaseRemaining = Math.ceil(inhale - cyclePos);
+        } else if (cyclePos < inhale + hold) {
+          const holdPos = (cyclePos - inhale) / hold;
+          scale = 1.08 + Math.sin(holdPos * Math.PI) * 0.02;
+          phaseText = copy.phases.hold;
+          phaseRemaining = Math.ceil(inhale + hold - cyclePos);
+        } else {
+          const exhalePos = (cyclePos - inhale - hold) / exhale;
+          scale = 1.08 - easeInOutSine(exhalePos) * 0.36;
+          phaseText = copy.phases.exhale;
+          phaseRemaining = Math.ceil(cycleSec - cyclePos);
+        }
+
+        applyVisualScale(scale);
+        if (phaseLabel) phaseLabel.textContent = phaseText;
+        if (phaseCount) phaseCount.textContent = String(Math.max(1, phaseRemaining));
+        if (sessionMeta) {
+          const rem = formatTime(remainingSec);
+          sessionMeta.textContent =
+            lang === 'zh' ? `第 ${cycleNum} 轮 · 剩余 ${rem}` : `Cycle ${cycleNum} · ${rem}`;
+        }
+      } else if (mode === 'space') {
+        const stepIdx = Math.min(2, Math.floor(elapsedSec / 60));
+        const withinStep = elapsedSec - stepIdx * 60;
+        const promptIdx = Math.min(2, Math.floor(withinStep / 20));
+        const step = BREATHING_SPACE_STEPS[stepIdx];
+
+        if (stepIdx !== lastStageIdx) {
+          if (lastStageIdx >= 0 && chimeEnabled) {
+            audio.playStepChime();
+          }
+          lastStageIdx = stepIdx;
+        }
+
+        // Hourglass visual rhythm: Wide (Acknowledge) -> Narrow Focus (Gather) -> Re-expand Wide (Expand)
+        const breathWave = Math.sin((elapsedSec / 8) * Math.PI * 2); // ~8s gentle natural breath
+        let scale = 0.98;
+        if (stepIdx === 0) {
+          scale = 1.01 + breathWave * 0.045;
+        } else if (stepIdx === 1) {
+          scale = 0.72 + breathWave * 0.07;
+        } else {
+          const widen = Math.min(1, withinStep / 12);
+          scale = 0.8 + widen * 0.22 + breathWave * 0.05;
+        }
+
+        applyVisualScale(scale);
+        renderSpaceStep(stepIdx, promptIdx);
+
+        if (phaseLabel) phaseLabel.textContent = t(step.label, lang);
+        if (phaseCount) phaseCount.textContent = formatTime(60 - withinStep);
+        if (sessionMeta) {
+          const rem = formatTime(remainingSec);
+          sessionMeta.textContent =
+            lang === 'zh'
+              ? `第 ${stepIdx + 1} / 3 步 · 共余 ${rem}`
+              : `Step ${stepIdx + 1} of 3 · ${rem}`;
+        }
+      } else if (mode === 'scan') {
+        const zoneDur = totalSec / BODY_SCAN_ZONES.length;
+        const zoneIdx = Math.min(BODY_SCAN_ZONES.length - 1, Math.floor(elapsedSec / zoneDur));
+
+        if (zoneIdx !== lastStageIdx) {
+          if (lastStageIdx >= 0 && chimeEnabled) {
+            audio.playStepChime();
+          }
+          lastStageIdx = zoneIdx;
+        }
+
+        renderScanZone(zoneIdx, remainingSec);
       }
 
       rafId = requestAnimationFrame(tick);
@@ -406,9 +891,14 @@ const homeHref = getRoutePath(lang, 'home');
       resetStage?.classList.remove('hidden');
 
       elapsedMs = 0;
+      lastStageIdx = -1;
       running = true;
       paused = false;
       lastFrameTs = performance.now();
+
+      if (mode !== 'breath' && chimeEnabled) {
+        audio.playStepChime();
+      }
 
       startBtn?.classList.add('hidden');
       pauseBtn?.classList.remove('hidden');
@@ -417,6 +907,13 @@ const homeHref = getRoutePath(lang, 'home');
 
       rafId = requestAnimationFrame(tick);
     }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.practiceTab as PracticeMode;
+        if (next && next !== mode) switchMode(next);
+      });
+    });
 
     startBtn?.addEventListener('click', startSession);
     againBtn?.addEventListener('click', startSession);
@@ -436,10 +933,21 @@ const homeHref = getRoutePath(lang, 'home');
     durationBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const sec = Number(btn.dataset.duration || '90');
-        durationSec = sec;
+        breathDurationSec = sec;
         setPillStates(durationBtns, 'data-duration', String(sec));
-        if (!running && sessionMeta) {
-          sessionMeta.textContent = formatTime(durationSec);
+        if (!running && mode === 'breath' && sessionMeta) {
+          sessionMeta.textContent = formatTime(breathDurationSec);
+        }
+      });
+    });
+
+    scanDurationBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sec = Number(btn.dataset.scanDuration || '180');
+        scanDurationSec = sec;
+        setPillStates(scanDurationBtns, 'data-scan-duration', String(sec));
+        if (!running && mode === 'scan') {
+          renderScanZone(0, scanDurationSec);
         }
       });
     });
@@ -452,11 +960,18 @@ const homeHref = getRoutePath(lang, 'home');
       });
     });
 
+    chimeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        chimeEnabled = btn.dataset.chime !== 'off';
+        setPillStates(chimeBtns, 'data-chime', chimeEnabled ? 'on' : 'off');
+      });
+    });
+
     soundBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const mode = (btn.dataset.sound || 'off') as SoundMode;
-        setPillStates(soundBtns, 'data-sound', mode);
-        audio.setMode(mode);
+        const sMode = (btn.dataset.sound || 'off') as SoundMode;
+        setPillStates(soundBtns, 'data-sound', sMode);
+        audio.setMode(sMode);
       });
     });
 
@@ -464,6 +979,12 @@ const homeHref = getRoutePath(lang, 'home');
       audio.stop();
     });
 
-    resetVisualsToIdle();
+    // Support direct deep links like /reset?mode=space or /zh/reset?mode=scan
+    const paramMode = new URLSearchParams(window.location.search).get('mode');
+    if (paramMode === 'space' || paramMode === 'scan' || paramMode === 'breath') {
+      switchMode(paramMode);
+    } else {
+      switchMode('breath');
+    }
   }
 </script>

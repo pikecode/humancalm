@@ -515,6 +515,39 @@ export class CalmSoundMixer {
     return Object.values(this.volumes).some((v) => v > 0) && !this.muted;
   }
 
+  public playStepChime(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const trigger = () => {
+      const now = ctx.currentTime;
+      // Single serene Tibetan-style bowl tone (G4 + gentle 2nd overtone)
+      const partials = [
+        { freq: 392.0, amp: 0.16, dur: 2.4 },
+        { freq: 784.0, amp: 0.035, dur: 1.5 },
+      ];
+      partials.forEach(({ freq, amp, dur }) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(amp, now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.1);
+      });
+    };
+
+    if (ctx.state === 'suspended') {
+      void ctx.resume().then(trigger);
+    } else {
+      trigger();
+    }
+  }
+
   public playBellChime(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -575,8 +608,12 @@ export class CalmAudioEngine {
     this.mixer.applyPreset({ [mode]: 72 });
   }
 
-  public playGentleChime(): void {
-    if (this.currentMode === 'off') return;
+  public playStepChime(): void {
+    this.mixer.playStepChime();
+  }
+
+  public playGentleChime(force = false): void {
+    if (!force && this.currentMode === 'off') return;
     this.mixer.playBellChime();
   }
 
