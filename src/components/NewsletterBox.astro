@@ -14,7 +14,7 @@ const newsletterAction = import.meta.env.PUBLIC_NEWSLETTER_ACTION ?? '';
 <section
   class:list={[
     'editorial-card rounded-3xl',
-    compact ? 'p-6 sm:p-8' : 'p-8 sm:p-12',
+    compact ? 'p-5 sm:p-8' : 'p-6 sm:p-12',
   ]}
 >
   <div class="mx-auto max-w-xl">
@@ -23,15 +23,15 @@ const newsletterAction = import.meta.env.PUBLIC_NEWSLETTER_ACTION ?? '';
       <span>{n.eyebrow}</span>
     </div>
 
-    <h2 class="mt-3 font-editorial text-2xl font-medium text-ink sm:text-3xl">
+    <h2 class="mt-2.5 font-editorial text-2xl font-medium text-ink sm:mt-3 sm:text-3xl">
       {n.title}
     </h2>
-    <p class="mt-3 text-sm leading-relaxed text-slate sm:text-base">
+    <p class="mt-2.5 text-sm leading-relaxed text-slate sm:mt-3 sm:text-base">
       {n.body}
     </p>
 
     <form
-      class="mt-6 flex flex-col gap-3 sm:flex-row"
+      class="mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:gap-3"
       data-newsletter-form
       data-action={newsletterAction}
       data-submitting={n.submitting}
@@ -49,11 +49,11 @@ const newsletterAction = import.meta.env.PUBLIC_NEWSLETTER_ACTION ?? '';
         required
         autocomplete="email"
         placeholder={n.placeholder}
-        class="w-full flex-1 rounded-full border border-hairline bg-linen/70 px-5 py-3 text-sm text-ink placeholder:text-mist focus:border-sage focus:bg-white focus:outline-none"
+        class="w-full flex-1 rounded-full border border-hairline bg-linen/70 px-5 py-3 text-base text-ink placeholder:text-mist focus:border-sage focus:bg-white focus:outline-none sm:text-sm"
       />
       <button
         type="submit"
-        class="calm-btn-primary inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full px-6 py-3 text-sm font-medium"
+        class="calm-btn-primary inline-flex w-full shrink-0 cursor-pointer items-center justify-center rounded-full px-6 py-3 text-sm font-medium sm:w-auto"
       >
         {n.submit}
       </button>

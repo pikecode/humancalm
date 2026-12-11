@@ -11,7 +11,7 @@ const resetHref = getRoutePath(lang, 'reset');
 ---
 
 <div
-  class="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-16"
+  class="mx-auto max-w-3xl px-4 py-7 sm:px-8 sm:py-16"
   data-check-app
   data-lang={lang}
 >
@@ -29,8 +29,8 @@ const resetHref = getRoutePath(lang, 'reset');
   </header>
 
   {/* Quiz Stage */}
-  <section class="calm-reveal-delay-1 mt-10" data-quiz-stage>
-    <div class="editorial-card rounded-[2rem] p-6 sm:p-10">
+  <section class="calm-reveal-delay-1 mt-7 sm:mt-10" data-quiz-stage>
+    <div class="editorial-card rounded-3xl p-5 sm:rounded-[2rem] sm:p-10">
       {/* Progress */}
       <div class="flex items-center justify-between text-xs text-mist">
         <span data-progress-text>
@@ -58,11 +58,11 @@ const resetHref = getRoutePath(lang, 'reset');
       <div class="mt-6 space-y-3" data-options-list role="radiogroup"></div>
 
       {/* Footer Nav */}
-      <div class="mt-8 flex items-center justify-between border-t border-hairline/70 pt-5">
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/70 pt-4 sm:mt-8 sm:pt-5">
         <button
           type="button"
           data-prev-btn
-          class="invisible cursor-pointer text-xs font-medium text-slate transition-colors hover:text-ink"
+          class="invisible cursor-pointer py-1 text-xs font-medium text-slate transition-colors hover:text-ink"
         >
           ← {c.back}
         </button>
@@ -72,9 +72,9 @@ const resetHref = getRoutePath(lang, 'reset');
   </section>
 
   {/* Result Stage */}
-  <section class="hidden space-y-8" data-result-stage>
+  <section class="hidden space-y-5 sm:space-y-8" data-result-stage>
     {/* Top Archetype Card */}
-    <div class="editorial-card rounded-[2rem] p-7 sm:p-11">
+    <div class="editorial-card rounded-3xl p-5 sm:rounded-[2rem] sm:p-11">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span class="text-xs font-medium tracking-widest text-sage uppercase">
           {c.resultEyebrow}
@@ -105,11 +105,11 @@ const resetHref = getRoutePath(lang, 'reset');
       ></p>
 
       {/* Primary Result Actions */}
-      <div class="mt-8 flex flex-wrap items-center gap-3">
+      <div class="mt-7 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
         <button
           type="button"
           data-download-card
-          class="calm-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-sm font-medium"
+          class="calm-btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium sm:w-auto sm:py-3"
         >
           <svg
             class="h-4 w-4"
@@ -130,7 +130,7 @@ const resetHref = getRoutePath(lang, 'reset');
 
         <a
           href={resetHref}
-          class="calm-btn-secondary inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium"
+          class="calm-btn-secondary inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-medium sm:w-auto sm:py-3"
         >
           <span>{c.resetBridgeBtn}</span>
           <span aria-hidden="true">→</span>
@@ -139,43 +139,43 @@ const resetHref = getRoutePath(lang, 'reset');
         <button
           type="button"
           data-retake-btn
-          class="ml-auto cursor-pointer px-2 py-2 text-xs font-medium text-mist transition-colors hover:text-ink"
+          class="cursor-pointer py-2 text-center text-xs font-medium text-mist transition-colors hover:text-ink sm:ml-auto sm:px-2"
         >
           {c.retakeBtn}
         </button>
       </div>
-      <p class="mt-3 text-xs text-mist">{c.cardHint}</p>
+      <p class="mt-2 text-center text-xs text-mist sm:mt-3 sm:text-left">{c.cardHint}</p>
     </div>
 
     {/* Four-Dimension Radar + Bars */}
-    <div class="editorial-card rounded-[2rem] p-7 sm:p-10">
+    <div class="editorial-card rounded-3xl p-5 sm:rounded-[2rem] sm:p-10">
       <h3 class="font-editorial text-2xl font-medium text-ink">
         {c.radarHeading}
       </h3>
 
-      <div class="mt-6 grid items-center gap-8 md:grid-cols-12">
+      <div class="mt-5 grid items-center gap-6 sm:mt-6 sm:gap-8 md:grid-cols-12">
         <div class="flex justify-center md:col-span-6">
           <svg
-            viewBox="0 0 340 300"
-            class="h-auto w-full max-w-[320px]"
+            viewBox="0 0 380 310"
+            class="h-auto w-full max-w-[340px]"
             role="img"
             aria-label={c.radarHeading}
             data-radar-svg
           >
             {/* Grid Diamonds */}
-            <polygon points="170,127.5 192.5,150 170,172.5 147.5,150" fill="none" stroke="#E9E5DC" stroke-width="1" />
-            <polygon points="170,105 215,150 170,195 125,150" fill="none" stroke="#E9E5DC" stroke-width="1" />
-            <polygon points="170,82.5 237.5,150 170,217.5 102.5,150" fill="none" stroke="#E9E5DC" stroke-width="1" />
-            <polygon points="170,60 260,150 170,240 80,150" fill="none" stroke="#D8D3C8" stroke-width="1.25" />
+            <polygon points="190,133 212,155 190,177 168,155" fill="none" stroke="#E9E5DC" stroke-width="1" />
+            <polygon points="190,111 234,155 190,199 146,155" fill="none" stroke="#E9E5DC" stroke-width="1" />
+            <polygon points="190,89 256,155 190,221 124,155" fill="none" stroke="#E9E5DC" stroke-width="1" />
+            <polygon points="190,67 278,155 190,243 102,155" fill="none" stroke="#D8D3C8" stroke-width="1.25" />
 
             {/* Axes */}
-            <line x1="170" y1="60" x2="170" y2="240" stroke="#E6E2D8" stroke-width="1" />
-            <line x1="80" y1="150" x2="260" y2="150" stroke="#E6E2D8" stroke-width="1" />
+            <line x1="190" y1="67" x2="190" y2="243" stroke="#E6E2D8" stroke-width="1" />
+            <line x1="102" y1="155" x2="278" y2="155" stroke="#E6E2D8" stroke-width="1" />
 
             {/* User Polygon */}
             <polygon
               data-radar-polygon
-              points="170,150 170,150 170,150 170,150"
+              points="190,155 190,155 190,155 190,155"
               fill="rgba(74, 107, 93, 0.22)"
               stroke="#4A6B5D"
               stroke-width="2.2"
@@ -183,16 +183,16 @@ const resetHref = getRoutePath(lang, 'reset');
             />
 
             {/* Nodes */}
-            <circle data-radar-dot="0" cx="170" cy="150" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
-            <circle data-radar-dot="1" cx="170" cy="150" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
-            <circle data-radar-dot="2" cx="170" cy="150" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
-            <circle data-radar-dot="3" cx="170" cy="150" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
+            <circle data-radar-dot="0" cx="190" cy="155" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
+            <circle data-radar-dot="1" cx="190" cy="155" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
+            <circle data-radar-dot="2" cx="190" cy="155" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
+            <circle data-radar-dot="3" cx="190" cy="155" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
 
             {/* Labels */}
-            <text data-radar-label="0" x="170" y="38" text-anchor="middle" fill="#5C6661" font-size="11.5" font-weight="500"></text>
-            <text data-radar-label="1" x="272" y="154" text-anchor="start" fill="#5C6661" font-size="11.5" font-weight="500"></text>
-            <text data-radar-label="2" x="170" y="268" text-anchor="middle" fill="#5C6661" font-size="11.5" font-weight="500"></text>
-            <text data-radar-label="3" x="68" y="154" text-anchor="end" fill="#5C6661" font-size="11.5" font-weight="500"></text>
+            <text data-radar-label="0" x="190" y="45" text-anchor="middle" fill="#5C6661" font-size="12" font-weight="500"></text>
+            <text data-radar-label="1" x="290" y="159" text-anchor="start" fill="#5C6661" font-size="12" font-weight="500"></text>
+            <text data-radar-label="2" x="190" y="272" text-anchor="middle" fill="#5C6661" font-size="12" font-weight="500"></text>
+            <text data-radar-label="3" x="90" y="159" text-anchor="end" fill="#5C6661" font-size="12" font-weight="500"></text>
           </svg>
         </div>
 
@@ -201,7 +201,7 @@ const resetHref = getRoutePath(lang, 'reset');
     </div>
 
     {/* Three 10-Minute Micro-Actions */}
-    <div class="editorial-card rounded-[2rem] p-7 sm:p-10">
+    <div class="editorial-card rounded-3xl p-5 sm:rounded-[2rem] sm:p-10">
       <h3 class="font-editorial text-2xl font-medium text-ink">
         {c.actionsHeading}
       </h3>
@@ -341,9 +341,9 @@ const resetHref = getRoutePath(lang, 'reset');
     }
 
     function updateRadarSvg(result: QuizResult) {
-      const cx = 170;
-      const cy = 150;
-      const maxR = 90;
+      const cx = 190;
+      const cy = 155;
+      const maxR = 88;
       const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
 
       const coords = DIMENSIONS.map((dim, idx) => {

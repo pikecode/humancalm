@@ -37,6 +37,11 @@
       radial-gradient(ellipse 70% 50% at 88% 8%, rgba(184, 139, 106, 0.06), transparent 60%);
     position: relative;
     overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, a, input[type="range"] {
+    touch-action: manipulation;
   }
 
   /* Subtle organic paper texture overlay */
@@ -172,23 +177,35 @@ input[type="range"].calm-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
   background: var(--color-parchment);
   outline: none;
   cursor: pointer;
+  touch-action: pan-y;
 }
 
 input[type="range"].calm-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
   border-radius: 999px;
   background: var(--color-sage);
-  border: 2px solid var(--color-alabaster);
-  box-shadow: 0 1px 4px rgba(30, 36, 33, 0.2);
+  border: 2.5px solid var(--color-alabaster);
+  box-shadow: 0 1px 5px rgba(30, 36, 33, 0.24);
   transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+@media (min-width: 640px) {
+  input[type="range"].calm-slider {
+    height: 4px;
+  }
+  input[type="range"].calm-slider::-webkit-slider-thumb {
+    width: 15px;
+    height: 15px;
+    border-width: 2px;
+  }
 }
 
 input[type="range"].calm-slider::-webkit-slider-thumb:hover {
@@ -197,8 +214,8 @@ input[type="range"].calm-slider::-webkit-slider-thumb:hover {
 }
 
 input[type="range"].calm-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   border-radius: 999px;
   background: var(--color-sage);
   border: 2px solid var(--color-alabaster);

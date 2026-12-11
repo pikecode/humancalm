@@ -12,26 +12,26 @@ const homeHref = getRoutePath(lang, 'home');
 ---
 
 <div
-  class="mx-auto flex min-h-[calc(100vh-88px)] max-w-3xl flex-col items-center justify-center px-5 py-8 sm:px-8 sm:py-12"
+  class="mx-auto flex min-h-[calc(100dvh-116px)] max-w-3xl flex-col items-center justify-center px-4 py-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:min-h-[calc(100vh-88px)] sm:px-8 sm:py-12"
   data-reset-app
   data-lang={lang}
 >
   {/* Active / Ready Stage */}
   <div class="w-full text-center" data-reset-stage>
     <header class="calm-reveal mx-auto max-w-xl" data-reset-intro>
-      <p class="text-xs font-medium tracking-widest text-sage uppercase">
+      <p class="text-[11px] font-medium tracking-widest text-sage uppercase sm:text-xs">
         {r.eyebrow}
       </p>
-      <h1 class="mt-2.5 font-editorial text-3xl font-medium text-ink sm:text-4xl">
+      <h1 class="mt-2 font-editorial text-2xl font-medium text-ink sm:mt-2.5 sm:text-4xl">
         {r.title}
       </h1>
-      <p class="mt-2.5 text-sm leading-relaxed text-slate sm:text-base">
+      <p class="mt-2 text-xs leading-relaxed text-slate sm:mt-2.5 sm:text-base">
         {r.subtitle}
       </p>
     </header>
 
     {/* Center Breathing Visual */}
-    <div class="relative mx-auto my-10 flex h-72 w-72 items-center justify-center sm:my-12 sm:h-80 sm:w-80">
+    <div class="relative mx-auto my-6 flex h-56 w-56 items-center justify-center sm:my-12 sm:h-80 sm:w-80">
       {/* Soft Outer Aura */}
       <div
         data-ring-outer
@@ -41,38 +41,38 @@ const homeHref = getRoutePath(lang, 'home');
       {/* Mid Breath Ring */}
       <div
         data-ring-mid
-        class="pointer-events-none absolute inset-6 rounded-full border border-sage/30 bg-sage/[0.11] will-change-transform"
+        class="pointer-events-none absolute inset-5 rounded-full border border-sage/30 bg-sage/[0.11] will-change-transform sm:inset-6"
         style="transform: scale(0.74);"
       ></div>
       {/* Serene Inner Core */}
       <div
         data-ring-core
-        class="relative flex h-44 w-44 flex-col items-center justify-center rounded-full border border-sage/25 bg-alabaster/95 shadow-sm will-change-transform"
+        class="relative flex h-36 w-36 flex-col items-center justify-center rounded-full border border-sage/25 bg-alabaster/95 shadow-sm will-change-transform sm:h-44 sm:w-44"
         style="transform: scale(0.92);"
       >
         <span
           data-phase-label
-          class="font-editorial text-xl font-medium text-ink sm:text-2xl"
+          class="font-editorial text-lg font-medium text-ink sm:text-2xl"
         >
           {r.phases.ready}
         </span>
         <span
           data-phase-count
-          class="mt-1.5 min-h-[1.75rem] text-2xl font-light tabular-nums text-sage-deep"
+          class="mt-1 min-h-[1.5rem] text-xl font-light tabular-nums text-sage-deep sm:mt-1.5 sm:min-h-[1.75rem] sm:text-2xl"
         ></span>
         <span
           data-session-meta
-          class="mt-1 text-[11px] tracking-wide text-mist tabular-nums"
+          class="mt-0.5 text-[11px] tracking-wide text-mist tabular-nums sm:mt-1"
         ></span>
       </div>
     </div>
 
     {/* Primary Playback Controls */}
-    <div class="flex flex-wrap items-center justify-center gap-3">
+    <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
       <button
         type="button"
         data-start-btn
-        class="calm-btn-primary inline-flex min-w-[156px] cursor-pointer items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium"
+        class="calm-btn-primary inline-flex min-w-[156px] cursor-pointer items-center justify-center rounded-full px-7 py-3 text-sm font-medium sm:py-3.5"
       >
         {r.startBtn}
       </button>
@@ -95,25 +95,25 @@ const homeHref = getRoutePath(lang, 'home');
     </div>
 
     {/* Calm Settings Bar */}
-    <div class="editorial-card mx-auto mt-10 max-w-2xl rounded-3xl p-5 sm:p-6">
-      <div class="grid gap-5 text-left sm:grid-cols-3">
+    <div class="editorial-card mx-auto mt-6 max-w-2xl rounded-3xl p-4 sm:mt-10 sm:p-6">
+      <div class="grid grid-cols-2 gap-4 text-left sm:grid-cols-3 sm:gap-5">
         {/* Duration */}
         <div>
           <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
             {r.durationLabel}
           </p>
-          <div class="mt-2.5 flex gap-2" role="group" aria-label={r.durationLabel}>
+          <div class="mt-2 flex gap-1.5 sm:mt-2.5 sm:gap-2" role="group" aria-label={r.durationLabel}>
             <button
               type="button"
               data-duration="90"
-              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-3 py-1.5 text-xs font-medium text-sage-deep transition-colors"
+              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-3 sm:text-xs"
             >
               {r.durations.short}
             </button>
             <button
               type="button"
               data-duration="180"
-              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-3 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40"
+              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-3 sm:text-xs"
             >
               {r.durations.long}
             </button>
@@ -125,18 +125,18 @@ const homeHref = getRoutePath(lang, 'home');
           <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
             {r.rhythmLabel}
           </p>
-          <div class="mt-2.5 flex gap-2" role="group" aria-label={r.rhythmLabel}>
+          <div class="mt-2 flex gap-1.5 sm:mt-2.5 sm:gap-2" role="group" aria-label={r.rhythmLabel}>
             <button
               type="button"
               data-rhythm="deep"
-              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-3 py-1.5 text-xs font-medium text-sage-deep transition-colors"
+              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-3 sm:text-xs"
             >
               {r.rhythms.deep}
             </button>
             <button
               type="button"
               data-rhythm="gentle"
-              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-3 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40"
+              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-3 sm:text-xs"
             >
               {r.rhythms.gentle}
             </button>
@@ -144,36 +144,36 @@ const homeHref = getRoutePath(lang, 'home');
         </div>
 
         {/* Soundscape */}
-        <div>
+        <div class="col-span-2 sm:col-span-1">
           <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
             {r.soundLabel}
           </p>
-          <div class="mt-2.5 grid grid-cols-2 gap-1.5" role="group" aria-label={r.soundLabel}>
+          <div class="mt-2 grid grid-cols-4 gap-1.5 sm:mt-2.5 sm:grid-cols-2" role="group" aria-label={r.soundLabel}>
             <button
               type="button"
               data-sound="off"
-              class="cursor-pointer rounded-full border border-sage bg-sage-soft px-2.5 py-1.5 text-xs font-medium text-sage-deep transition-colors"
+              class="cursor-pointer rounded-full border border-sage bg-sage-soft px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-2.5 sm:text-xs"
             >
               {r.sounds.off}
             </button>
             <button
               type="button"
               data-sound="rain"
-              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2.5 sm:text-xs"
             >
               {r.sounds.rain}
             </button>
             <button
               type="button"
               data-sound="wind"
-              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2.5 sm:text-xs"
             >
               {r.sounds.wind}
             </button>
             <button
               type="button"
               data-sound="pink"
-              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2.5 sm:text-xs"
             >
               {r.sounds.pink}
             </button>

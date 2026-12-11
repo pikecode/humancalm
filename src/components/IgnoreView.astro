@@ -13,7 +13,7 @@ const copy = SITE_COPY[lang].ignore;
 const [latest, ...older] = IGNORE_ISSUES;
 ---
 
-<div class="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-16">
+<div class="mx-auto max-w-4xl px-4 py-7 sm:px-8 sm:py-16">
   <header class="calm-reveal max-w-2xl">
     <p class="text-xs font-medium tracking-widest text-clay uppercase">
       {copy.eyebrow}
@@ -27,7 +27,7 @@ const [latest, ...older] = IGNORE_ISSUES;
   </header>
 
   {/* Latest Featured Issue */}
-  <article class="calm-reveal-delay-1 editorial-card mt-10 rounded-[2rem] p-7 sm:p-11">
+  <article class="calm-reveal-delay-1 editorial-card mt-7 rounded-3xl p-5 sm:mt-10 sm:rounded-[2rem] sm:p-11">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline/80 pb-6">
       <span class="rounded-full bg-clay-soft px-3.5 py-1 text-xs font-medium text-[#946B4C]">
         {t(latest.dateLabel, lang)}

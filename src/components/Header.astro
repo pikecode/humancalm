@@ -33,7 +33,7 @@ const navItems: { key: RouteKey; label: string; href: string }[] = [
     immersive ? 'border-b border-transparent' : 'border-b border-hairline/75 bg-linen/80 backdrop-blur-md',
   ]}
 >
-  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-3 px-5 py-4 sm:px-8 sm:py-5">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-2.5 px-4 py-3.5 sm:px-8 sm:py-5">
     <a
       href={getRoutePath(lang, 'home')}
       class="group inline-flex items-center gap-2.5 text-ink transition-opacity hover:opacity-85"
@@ -103,7 +103,7 @@ const navItems: { key: RouteKey; label: string; href: string }[] = [
     {/* Quiet mobile nav strip */}
     <nav
       aria-label="Mobile Primary"
-      class="flex w-full items-center gap-5 border-t border-hairline/60 pt-2.5 sm:hidden"
+      class="grid w-full grid-cols-4 gap-1 rounded-2xl bg-parchment/75 p-1 sm:hidden"
     >
       {navItems.map((item) => {
         const active = route === item.key;
@@ -112,8 +112,10 @@ const navItems: { key: RouteKey; label: string; href: string }[] = [
             href={item.href}
             aria-current={active ? 'page' : undefined}
             class:list={[
-              'text-xs transition-colors',
-              active ? 'font-semibold text-sage-deep' : 'text-slate',
+              'flex items-center justify-center rounded-xl px-1 py-2 text-center text-[11px] leading-none whitespace-nowrap transition-colors',
+              active
+                ? 'bg-alabaster font-semibold text-sage-deep shadow-[0_1px_2px_rgba(30,36,33,0.06)]'
+                : 'text-slate',
             ]}
           >
             {item.label}

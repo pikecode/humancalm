@@ -163,8 +163,8 @@ export const SITE_COPY = {
         long: '3 min',
       },
       rhythms: {
-        deep: '4-7-8 Deep',
-        gentle: '4-4-6 Gentle',
+        deep: '4-7-8',
+        gentle: '4-4-6',
       },
       sounds: {
         off: 'Silent',
@@ -370,8 +370,8 @@ export const SITE_COPY = {
         long: '3 分钟',
       },
       rhythms: {
-        deep: '4-7-8 深度舒缓',
-        gentle: '4-4-6 轻柔入门',
+        deep: '4-7-8',
+        gentle: '4-4-6',
       },
       sounds: {
         off: '静音',

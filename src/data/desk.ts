@@ -83,10 +83,10 @@ export const SOUND_PRESETS: SoundPreset[] = [
 ];
 
 export const FOCUS_MODES: FocusModeOption[] = [
-  { id: 'short', minutes: 15, label: { en: '15m', zh: '15 分钟' } },
-  { id: 'focus', minutes: 25, label: { en: '25m', zh: '25 分钟' } },
-  { id: 'deep', minutes: 45, label: { en: '45m', zh: '45 分钟' } },
-  { id: 'rest', minutes: 5, label: { en: '5m Rest', zh: '5 分钟小憩' } },
+  { id: 'short', minutes: 15, label: { en: '15m', zh: '15分' } },
+  { id: 'focus', minutes: 25, label: { en: '25m', zh: '25分' } },
+  { id: 'deep', minutes: 45, label: { en: '45m', zh: '45分' } },
+  { id: 'rest', minutes: 5, label: { en: '5m Rest', zh: '5分小憩' } },
 ];
 
 export const WORRY_CHIPS: BilingualText[] = [
