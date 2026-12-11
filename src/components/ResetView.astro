@@ -1,0 +1,469 @@
+---
+import { SITE_COPY, getRoutePath, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const r = SITE_COPY[lang].reset;
+const ignoreHref = getRoutePath(lang, 'ignore');
+const homeHref = getRoutePath(lang, 'home');
+---
+
+<div
+  class="mx-auto flex min-h-[calc(100vh-88px)] max-w-3xl flex-col items-center justify-center px-5 py-8 sm:px-8 sm:py-12"
+  data-reset-app
+  data-lang={lang}
+>
+  {/* Active / Ready Stage */}
+  <div class="w-full text-center" data-reset-stage>
+    <header class="calm-reveal mx-auto max-w-xl" data-reset-intro>
+      <p class="text-xs font-medium tracking-widest text-sage uppercase">
+        {r.eyebrow}
+      </p>
+      <h1 class="mt-2.5 font-editorial text-3xl font-medium text-ink sm:text-4xl">
+        {r.title}
+      </h1>
+      <p class="mt-2.5 text-sm leading-relaxed text-slate sm:text-base">
+        {r.subtitle}
+      </p>
+    </header>
+
+    {/* Center Breathing Visual */}
+    <div class="relative mx-auto my-10 flex h-72 w-72 items-center justify-center sm:my-12 sm:h-80 sm:w-80">
+      {/* Soft Outer Aura */}
+      <div
+        data-ring-outer
+        class="pointer-events-none absolute inset-0 rounded-full border border-sage/20 bg-sage/[0.06] will-change-transform"
+        style="transform: scale(0.72);"
+      ></div>
+      {/* Mid Breath Ring */}
+      <div
+        data-ring-mid
+        class="pointer-events-none absolute inset-6 rounded-full border border-sage/30 bg-sage/[0.11] will-change-transform"
+        style="transform: scale(0.74);"
+      ></div>
+      {/* Serene Inner Core */}
+      <div
+        data-ring-core
+        class="relative flex h-44 w-44 flex-col items-center justify-center rounded-full border border-sage/25 bg-alabaster/95 shadow-sm will-change-transform"
+        style="transform: scale(0.92);"
+      >
+        <span
+          data-phase-label
+          class="font-editorial text-xl font-medium text-ink sm:text-2xl"
+        >
+          {r.phases.ready}
+        </span>
+        <span
+          data-phase-count
+          class="mt-1.5 min-h-[1.75rem] text-2xl font-light tabular-nums text-sage-deep"
+        ></span>
+        <span
+          data-session-meta
+          class="mt-1 text-[11px] tracking-wide text-mist tabular-nums"
+        ></span>
+      </div>
+    </div>
+
+    {/* Primary Playback Controls */}
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <button
+        type="button"
+        data-start-btn
+        class="calm-btn-primary inline-flex min-w-[156px] cursor-pointer items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium"
+      >
+        {r.startBtn}
+      </button>
+
+      <button
+        type="button"
+        data-pause-btn
+        class="calm-btn-secondary hidden min-w-[120px] cursor-pointer items-center justify-center rounded-full px-6 py-3 text-sm font-medium"
+      >
+        {r.pauseBtn}
+      </button>
+
+      <button
+        type="button"
+        data-stop-btn
+        class="hidden cursor-pointer rounded-full px-4 py-3 text-xs font-medium text-mist transition-colors hover:text-ink"
+      >
+        {r.stopBtn}
+      </button>
+    </div>
+
+    {/* Calm Settings Bar */}
+    <div class="editorial-card mx-auto mt-10 max-w-2xl rounded-3xl p-5 sm:p-6">
+      <div class="grid gap-5 text-left sm:grid-cols-3">
+        {/* Duration */}
+        <div>
+          <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
+            {r.durationLabel}
+          </p>
+          <div class="mt-2.5 flex gap-2" role="group" aria-label={r.durationLabel}>
+            <button
+              type="button"
+              data-duration="90"
+              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-3 py-1.5 text-xs font-medium text-sage-deep transition-colors"
+            >
+              {r.durations.short}
+            </button>
+            <button
+              type="button"
+              data-duration="180"
+              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-3 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40"
+            >
+              {r.durations.long}
+            </button>
+          </div>
+        </div>
+
+        {/* Rhythm */}
+        <div>
+          <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
+            {r.rhythmLabel}
+          </p>
+          <div class="mt-2.5 flex gap-2" role="group" aria-label={r.rhythmLabel}>
+            <button
+              type="button"
+              data-rhythm="deep"
+              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-3 py-1.5 text-xs font-medium text-sage-deep transition-colors"
+            >
+              {r.rhythms.deep}
+            </button>
+            <button
+              type="button"
+              data-rhythm="gentle"
+              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-3 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40"
+            >
+              {r.rhythms.gentle}
+            </button>
+          </div>
+        </div>
+
+        {/* Soundscape */}
+        <div>
+          <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
+            {r.soundLabel}
+          </p>
+          <div class="mt-2.5 grid grid-cols-2 gap-1.5" role="group" aria-label={r.soundLabel}>
+            <button
+              type="button"
+              data-sound="off"
+              class="cursor-pointer rounded-full border border-sage bg-sage-soft px-2.5 py-1.5 text-xs font-medium text-sage-deep transition-colors"
+            >
+              {r.sounds.off}
+            </button>
+            <button
+              type="button"
+              data-sound="rain"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40"
+            >
+              {r.sounds.rain}
+            </button>
+            <button
+              type="button"
+              data-sound="wind"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40"
+            >
+              {r.sounds.wind}
+            </button>
+            <button
+              type="button"
+              data-sound="pink"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40"
+            >
+              {r.sounds.pink}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* Completion Stage */}
+  <div
+    class="editorial-card hidden w-full max-w-xl rounded-[2rem] p-8 text-center sm:p-12"
+    data-done-stage
+  >
+    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sage-soft text-sage-deep">
+      <svg
+        class="h-6 w-6"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+    </div>
+
+    <p class="mt-5 text-xs font-medium tracking-widest text-sage uppercase">
+      {r.doneEyebrow}
+    </p>
+    <h2 class="mt-2 font-editorial text-3xl font-medium text-ink sm:text-4xl">
+      {r.doneTitle}
+    </h2>
+    <p class="mt-4 text-sm leading-relaxed text-slate sm:text-base">
+      {r.doneBody}
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <button
+        type="button"
+        data-again-btn
+        class="calm-btn-primary cursor-pointer rounded-full px-6 py-3 text-sm font-medium"
+      >
+        {r.againBtn}
+      </button>
+      <a
+        href={ignoreHref}
+        class="calm-btn-secondary rounded-full px-5 py-3 text-sm font-medium"
+      >
+        {r.ignoreBtn}
+      </a>
+    </div>
+
+    <div class="mt-5">
+      <a href={homeHref} class="text-xs text-mist transition-colors hover:text-ink">
+        ← {r.homeBtn}
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { SITE_COPY, type Lang } from '../data/i18n';
+  import { CalmAudioEngine, type SoundMode } from '../lib/audio';
+
+  const root = document.querySelector<HTMLElement>('[data-reset-app]');
+  if (root) {
+    const lang: Lang = root.dataset.lang === 'zh' ? 'zh' : 'en';
+    const copy = SITE_COPY[lang].reset;
+
+    const resetStage = root.querySelector<HTMLElement>('[data-reset-stage]');
+    const doneStage = root.querySelector<HTMLElement>('[data-done-stage]');
+    const outerRing = root.querySelector<HTMLElement>('[data-ring-outer]');
+    const midRing = root.querySelector<HTMLElement>('[data-ring-mid]');
+    const coreRing = root.querySelector<HTMLElement>('[data-ring-core]');
+    const phaseLabel = root.querySelector<HTMLElement>('[data-phase-label]');
+    const phaseCount = root.querySelector<HTMLElement>('[data-phase-count]');
+    const sessionMeta = root.querySelector<HTMLElement>('[data-session-meta]');
+
+    const startBtn = root.querySelector<HTMLButtonElement>('[data-start-btn]');
+    const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause-btn]');
+    const stopBtn = root.querySelector<HTMLButtonElement>('[data-stop-btn]');
+    const againBtn = root.querySelector<HTMLButtonElement>('[data-again-btn]');
+
+    const durationBtns = root.querySelectorAll<HTMLButtonElement>('[data-duration]');
+    const rhythmBtns = root.querySelectorAll<HTMLButtonElement>('[data-rhythm]');
+    const soundBtns = root.querySelectorAll<HTMLButtonElement>('[data-sound]');
+
+    const audio = new CalmAudioEngine();
+
+    type RhythmKey = 'deep' | 'gentle';
+    const RHYTHMS: Record<RhythmKey, { inhale: number; hold: number; exhale: number }> = {
+      deep: { inhale: 4, hold: 7, exhale: 8 },
+      gentle: { inhale: 4, hold: 4, exhale: 6 },
+    };
+
+    let durationSec = 90;
+    let rhythmKey: RhythmKey = 'deep';
+    let running = false;
+    let paused = false;
+    let elapsedMs = 0;
+    let lastFrameTs = 0;
+    let rafId = 0;
+
+    const ACTIVE_PILL = 'border-sage bg-sage-soft text-sage-deep';
+    const IDLE_PILL = 'border-hairline bg-linen/60 text-slate hover:border-sage/40';
+
+    function setPillStates(
+      buttons: NodeListOf<HTMLButtonElement>,
+      attr: string,
+      activeValue: string
+    ) {
+      buttons.forEach((btn) => {
+        const active = btn.getAttribute(attr) === activeValue;
+        ACTIVE_PILL.split(' ').forEach((c) => btn.classList.toggle(c, active));
+        IDLE_PILL.split(' ').forEach((c) => btn.classList.toggle(c, !active));
+      });
+    }
+
+    function formatTime(seconds: number): string {
+      const clamped = Math.max(0, Math.ceil(seconds));
+      const m = Math.floor(clamped / 60);
+      const s = clamped % 60;
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function easeInOutSine(x: number): number {
+      return -(Math.cos(Math.PI * x) - 1) / 2;
+    }
+
+    function applyVisualScale(scale: number) {
+      if (outerRing) outerRing.style.transform = `scale(${scale.toFixed(4)})`;
+      if (midRing) midRing.style.transform = `scale(${(scale * 0.96 + 0.04).toFixed(4)})`;
+      if (coreRing) coreRing.style.transform = `scale(${(0.9 + (scale - 0.72) * 0.25).toFixed(4)})`;
+    }
+
+    function resetVisualsToIdle() {
+      applyVisualScale(0.72);
+      if (phaseLabel) phaseLabel.textContent = copy.phases.ready;
+      if (phaseCount) phaseCount.textContent = '';
+      if (sessionMeta) sessionMeta.textContent = formatTime(durationSec);
+    }
+
+    function finishSession(withChime: boolean) {
+      running = false;
+      paused = false;
+      if (rafId) cancelAnimationFrame(rafId);
+
+      if (withChime) {
+        audio.playGentleChime();
+      }
+      audio.stop();
+      setPillStates(soundBtns, 'data-sound', 'off');
+
+      startBtn?.classList.remove('hidden');
+      pauseBtn?.classList.add('hidden');
+      stopBtn?.classList.add('hidden');
+
+      if (withChime) {
+        resetStage?.classList.add('hidden');
+        doneStage?.classList.remove('hidden');
+      } else {
+        resetVisualsToIdle();
+      }
+    }
+
+    function tick(now: number) {
+      if (!running) return;
+      if (paused) {
+        lastFrameTs = now;
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+
+      const dt = Math.min(now - lastFrameTs, 120);
+      lastFrameTs = now;
+      elapsedMs += dt;
+
+      const totalMs = durationSec * 1000;
+      if (elapsedMs >= totalMs) {
+        finishSession(true);
+        return;
+      }
+
+      const { inhale, hold, exhale } = RHYTHMS[rhythmKey];
+      const cycleSec = inhale + hold + exhale;
+      const elapsedSec = elapsedMs / 1000;
+      const cyclePos = elapsedSec % cycleSec;
+      const cycleNum = Math.floor(elapsedSec / cycleSec) + 1;
+
+      let scale = 0.72;
+      let phaseText: string = copy.phases.inhale;
+      let phaseRemaining = inhale;
+
+      if (cyclePos < inhale) {
+        const progress = cyclePos / inhale;
+        scale = 0.72 + easeInOutSine(progress) * 0.36;
+        phaseText = copy.phases.inhale;
+        phaseRemaining = Math.ceil(inhale - cyclePos);
+      } else if (cyclePos < inhale + hold) {
+        const holdPos = (cyclePos - inhale) / hold;
+        scale = 1.08 + Math.sin(holdPos * Math.PI) * 0.02;
+        phaseText = copy.phases.hold;
+        phaseRemaining = Math.ceil(inhale + hold - cyclePos);
+      } else {
+        const exhalePos = (cyclePos - inhale - hold) / exhale;
+        scale = 1.08 - easeInOutSine(exhalePos) * 0.36;
+        phaseText = copy.phases.exhale;
+        phaseRemaining = Math.ceil(cycleSec - cyclePos);
+      }
+
+      applyVisualScale(scale);
+      if (phaseLabel) phaseLabel.textContent = phaseText;
+      if (phaseCount) phaseCount.textContent = String(Math.max(1, phaseRemaining));
+      if (sessionMeta) {
+        const rem = formatTime((totalMs - elapsedMs) / 1000);
+        sessionMeta.textContent =
+          lang === 'zh'
+            ? `第 ${cycleNum} 轮 · 剩余 ${rem}`
+            : `Cycle ${cycleNum} · ${rem}`;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startSession() {
+      doneStage?.classList.add('hidden');
+      resetStage?.classList.remove('hidden');
+
+      elapsedMs = 0;
+      running = true;
+      paused = false;
+      lastFrameTs = performance.now();
+
+      startBtn?.classList.add('hidden');
+      pauseBtn?.classList.remove('hidden');
+      stopBtn?.classList.remove('hidden');
+      if (pauseBtn) pauseBtn.textContent = copy.pauseBtn;
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    startBtn?.addEventListener('click', startSession);
+    againBtn?.addEventListener('click', startSession);
+
+    pauseBtn?.addEventListener('click', () => {
+      if (!running) return;
+      paused = !paused;
+      if (pauseBtn) {
+        pauseBtn.textContent = paused ? copy.resumeBtn : copy.pauseBtn;
+      }
+    });
+
+    stopBtn?.addEventListener('click', () => {
+      finishSession(false);
+    });
+
+    durationBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sec = Number(btn.dataset.duration || '90');
+        durationSec = sec;
+        setPillStates(durationBtns, 'data-duration', String(sec));
+        if (!running && sessionMeta) {
+          sessionMeta.textContent = formatTime(durationSec);
+        }
+      });
+    });
+
+    rhythmBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = (btn.dataset.rhythm === 'gentle' ? 'gentle' : 'deep') as RhythmKey;
+        rhythmKey = key;
+        setPillStates(rhythmBtns, 'data-rhythm', key);
+      });
+    });
+
+    soundBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = (btn.dataset.sound || 'off') as SoundMode;
+        setPillStates(soundBtns, 'data-sound', mode);
+        audio.setMode(mode);
+      });
+    });
+
+    window.addEventListener('beforeunload', () => {
+      audio.stop();
+    });
+
+    resetVisualsToIdle();
+  }
+</script>

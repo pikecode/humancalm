@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme {
+  --color-linen: #F7F5F0;
+  --color-alabaster: #FCFBF8;
+  --color-parchment: #EFECE4;
+  --color-hairline: #E6E2D8;
+  --color-sage: #4A6B5D;
+  --color-sage-deep: #3B584C;
+  --color-sage-soft: #EBF0ED;
+  --color-clay: #B88B6A;
+  --color-clay-soft: #F5ECE4;
+  --color-ink: #1E2421;
+  --color-slate: #5C6661;
+  --color-mist: #8A948F;
+
+  --font-serif: "Newsreader", "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-linen);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-linen);
+    background-image:
+      radial-gradient(ellipse 80% 55% at 15% -5%, rgba(74, 107, 93, 0.065), transparent 65%),
+      radial-gradient(ellipse 70% 50% at 88% 8%, rgba(184, 139, 106, 0.06), transparent 60%);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Subtle organic paper texture overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background-color: rgba(74, 107, 93, 0.16);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  :lang(zh-Hans) h1,
+  :lang(zh-Hans) h2,
+  :lang(zh-Hans) h3,
+  :lang(zh-Hans) .font-editorial {
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Slow, unhurried entrance motion */
+@keyframes calmFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ambientBreathe {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.92;
+  }
+}
+
+.calm-reveal {
+  animation: calmFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.calm-reveal-delay-1 {
+  animation: calmFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.calm-reveal-delay-2 {
+  animation: calmFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.calm-reveal-delay-3 {
+  animation: calmFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
+.ambient-orb {
+  animation: ambientBreathe 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.editorial-card {
+  background-color: var(--color-alabaster);
+  border: 1px solid var(--color-hairline);
+  box-shadow: 0 1px 2px rgba(30, 36, 33, 0.025), 0 12px 32px -18px rgba(30, 36, 33, 0.08);
+}
+
+.calm-btn-primary {
+  background-color: var(--color-sage);
+  color: #FCFBF8;
+  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.calm-btn-primary:hover {
+  background-color: var(--color-sage-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -12px rgba(59, 88, 76, 0.45);
+}
+
+.calm-btn-secondary {
+  background-color: var(--color-alabaster);
+  color: var(--color-ink);
+  border: 1px solid var(--color-hairline);
+  transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.calm-btn-secondary:hover {
+  border-color: rgba(74, 107, 93, 0.42);
+  background-color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calm-reveal,
+  .calm-reveal-delay-1,
+  .calm-reveal-delay-2,
+  .calm-reveal-delay-3,
+  .ambient-orb {
+    animation: none !important;
+    transition: none !important;
+  }
+}

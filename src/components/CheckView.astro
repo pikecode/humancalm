@@ -1,0 +1,482 @@
+---
+import { SITE_COPY, getRoutePath, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = SITE_COPY[lang].check;
+const resetHref = getRoutePath(lang, 'reset');
+---
+
+<div
+  class="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-16"
+  data-check-app
+  data-lang={lang}
+>
+  {/* Intro Header (visible during quiz) */}
+  <header class="calm-reveal text-center" data-check-header>
+    <p class="text-xs font-medium tracking-widest text-sage uppercase">
+      {c.eyebrow}
+    </p>
+    <h1 class="mt-3 font-editorial text-3xl font-medium text-ink sm:text-5xl">
+      {c.title}
+    </h1>
+    <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate sm:text-base">
+      {c.subtitle}
+    </p>
+  </header>
+
+  {/* Quiz Stage */}
+  <section class="calm-reveal-delay-1 mt-10" data-quiz-stage>
+    <div class="editorial-card rounded-[2rem] p-6 sm:p-10">
+      {/* Progress */}
+      <div class="flex items-center justify-between text-xs text-mist">
+        <span data-progress-text>
+          {lang === 'zh' ? '第 1 题 / 共 8 题' : 'Question 1 of 8'}
+        </span>
+        <span data-dimension-pill class="rounded-full bg-parchment px-2.5 py-0.5 font-medium text-slate"></span>
+      </div>
+      <div class="mt-3 h-1 w-full overflow-hidden rounded-full bg-parchment">
+        <div
+          data-progress-bar
+          class="h-full rounded-full bg-sage transition-all duration-500 ease-out"
+          style="width: 12.5%"
+        ></div>
+      </div>
+
+      {/* Question Prompt */}
+      <div class="mt-8 min-h-[4.5rem]" data-question-wrap>
+        <h2
+          data-question-prompt
+          class="font-editorial text-2xl leading-snug font-medium text-ink sm:text-[1.7rem]"
+        ></h2>
+      </div>
+
+      {/* 4 Options */}
+      <div class="mt-6 space-y-3" data-options-list role="radiogroup"></div>
+
+      {/* Footer Nav */}
+      <div class="mt-8 flex items-center justify-between border-t border-hairline/70 pt-5">
+        <button
+          type="button"
+          data-prev-btn
+          class="invisible cursor-pointer text-xs font-medium text-slate transition-colors hover:text-ink"
+        >
+          ← {c.back}
+        </button>
+        <p class="text-[11px] text-mist">{c.privacyNote}</p>
+      </div>
+    </div>
+  </section>
+
+  {/* Result Stage */}
+  <section class="hidden space-y-8" data-result-stage>
+    {/* Top Archetype Card */}
+    <div class="editorial-card rounded-[2rem] p-7 sm:p-11">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs font-medium tracking-widest text-sage uppercase">
+          {c.resultEyebrow}
+        </span>
+        <span
+          data-noise-pill
+          class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium"
+        ></span>
+      </div>
+
+      <h2
+        data-archetype-title
+        class="mt-5 font-editorial text-3xl font-medium text-ink sm:text-5xl"
+      ></h2>
+      <p data-archetype-badge class="mt-1.5 text-sm text-mist"></p>
+
+      {/* Grounding Quote */}
+      <blockquote class="mt-7 rounded-2xl border border-hairline/80 bg-linen/85 px-6 py-5">
+        <p
+          data-archetype-quote
+          class="font-editorial text-xl leading-relaxed text-ink italic sm:text-2xl"
+        ></p>
+      </blockquote>
+
+      <p
+        data-archetype-summary
+        class="mt-6 text-sm leading-relaxed text-slate sm:text-base"
+      ></p>
+
+      {/* Primary Result Actions */}
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          data-download-card
+          class="calm-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-sm font-medium"
+        >
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+          <span data-download-label>{c.saveCardBtn}</span>
+        </button>
+
+        <a
+          href={resetHref}
+          class="calm-btn-secondary inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium"
+        >
+          <span>{c.resetBridgeBtn}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <button
+          type="button"
+          data-retake-btn
+          class="ml-auto cursor-pointer px-2 py-2 text-xs font-medium text-mist transition-colors hover:text-ink"
+        >
+          {c.retakeBtn}
+        </button>
+      </div>
+      <p class="mt-3 text-xs text-mist">{c.cardHint}</p>
+    </div>
+
+    {/* Four-Dimension Radar + Bars */}
+    <div class="editorial-card rounded-[2rem] p-7 sm:p-10">
+      <h3 class="font-editorial text-2xl font-medium text-ink">
+        {c.radarHeading}
+      </h3>
+
+      <div class="mt-6 grid items-center gap-8 md:grid-cols-12">
+        <div class="flex justify-center md:col-span-6">
+          <svg
+            viewBox="0 0 340 300"
+            class="h-auto w-full max-w-[320px]"
+            role="img"
+            aria-label={c.radarHeading}
+            data-radar-svg
+          >
+            {/* Grid Diamonds */}
+            <polygon points="170,127.5 192.5,150 170,172.5 147.5,150" fill="none" stroke="#E9E5DC" stroke-width="1" />
+            <polygon points="170,105 215,150 170,195 125,150" fill="none" stroke="#E9E5DC" stroke-width="1" />
+            <polygon points="170,82.5 237.5,150 170,217.5 102.5,150" fill="none" stroke="#E9E5DC" stroke-width="1" />
+            <polygon points="170,60 260,150 170,240 80,150" fill="none" stroke="#D8D3C8" stroke-width="1.25" />
+
+            {/* Axes */}
+            <line x1="170" y1="60" x2="170" y2="240" stroke="#E6E2D8" stroke-width="1" />
+            <line x1="80" y1="150" x2="260" y2="150" stroke="#E6E2D8" stroke-width="1" />
+
+            {/* User Polygon */}
+            <polygon
+              data-radar-polygon
+              points="170,150 170,150 170,150 170,150"
+              fill="rgba(74, 107, 93, 0.22)"
+              stroke="#4A6B5D"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            />
+
+            {/* Nodes */}
+            <circle data-radar-dot="0" cx="170" cy="150" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
+            <circle data-radar-dot="1" cx="170" cy="150" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
+            <circle data-radar-dot="2" cx="170" cy="150" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
+            <circle data-radar-dot="3" cx="170" cy="150" r="4" fill="#FCFBF8" stroke="#4A6B5D" stroke-width="2.2" />
+
+            {/* Labels */}
+            <text data-radar-label="0" x="170" y="38" text-anchor="middle" fill="#5C6661" font-size="11.5" font-weight="500"></text>
+            <text data-radar-label="1" x="272" y="154" text-anchor="start" fill="#5C6661" font-size="11.5" font-weight="500"></text>
+            <text data-radar-label="2" x="170" y="268" text-anchor="middle" fill="#5C6661" font-size="11.5" font-weight="500"></text>
+            <text data-radar-label="3" x="68" y="154" text-anchor="end" fill="#5C6661" font-size="11.5" font-weight="500"></text>
+          </svg>
+        </div>
+
+        <div class="space-y-4 md:col-span-6" data-dimension-bars></div>
+      </div>
+    </div>
+
+    {/* Three 10-Minute Micro-Actions */}
+    <div class="editorial-card rounded-[2rem] p-7 sm:p-10">
+      <h3 class="font-editorial text-2xl font-medium text-ink">
+        {c.actionsHeading}
+      </h3>
+      <ol class="mt-6 space-y-3.5" data-actions-list></ol>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { SITE_COPY, type Lang } from '../data/i18n';
+  import {
+    DIMENSIONS,
+    QUIZ_QUESTIONS,
+    evaluateQuiz,
+    t,
+    type QuizResult,
+  } from '../data/quiz';
+  import { renderShareCardPng } from '../lib/share-card';
+
+  const root = document.querySelector<HTMLElement>('[data-check-app]');
+  if (root) {
+    const lang: Lang = root.dataset.lang === 'zh' ? 'zh' : 'en';
+    const copy = SITE_COPY[lang].check;
+
+    const headerEl = root.querySelector<HTMLElement>('[data-check-header]');
+    const quizStage = root.querySelector<HTMLElement>('[data-quiz-stage]');
+    const resultStage = root.querySelector<HTMLElement>('[data-result-stage]');
+
+    const progressText = root.querySelector<HTMLElement>('[data-progress-text]');
+    const progressBar = root.querySelector<HTMLElement>('[data-progress-bar]');
+    const dimensionPill = root.querySelector<HTMLElement>('[data-dimension-pill]');
+    const questionPrompt = root.querySelector<HTMLElement>('[data-question-prompt]');
+    const optionsList = root.querySelector<HTMLElement>('[data-options-list]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-prev-btn]');
+
+    const noisePill = root.querySelector<HTMLElement>('[data-noise-pill]');
+    const archetypeTitle = root.querySelector<HTMLElement>('[data-archetype-title]');
+    const archetypeBadge = root.querySelector<HTMLElement>('[data-archetype-badge]');
+    const archetypeQuote = root.querySelector<HTMLElement>('[data-archetype-quote]');
+    const archetypeSummary = root.querySelector<HTMLElement>('[data-archetype-summary]');
+    const dimensionBars = root.querySelector<HTMLElement>('[data-dimension-bars]');
+    const actionsList = root.querySelector<HTMLElement>('[data-actions-list]');
+    const downloadBtn = root.querySelector<HTMLButtonElement>('[data-download-card]');
+    const downloadLabel = root.querySelector<HTMLElement>('[data-download-label]');
+    const retakeBtn = root.querySelector<HTMLButtonElement>('[data-retake-btn]');
+
+    let currentIndex = 0;
+    const answers: (number | null)[] = Array(QUIZ_QUESTIONS.length).fill(null);
+    let latestResult: QuizResult | null = null;
+    let advancing = false;
+
+    const dimensionMap = new Map(DIMENSIONS.map((d) => [d.key, d]));
+
+    function renderQuestion() {
+      const q = QUIZ_QUESTIONS[currentIndex];
+      const dim = dimensionMap.get(q.dimension);
+      const step = currentIndex + 1;
+      const total = QUIZ_QUESTIONS.length;
+
+      if (progressText) {
+        progressText.textContent =
+          lang === 'zh'
+            ? `第 ${step} 题 / 共 ${total} 题`
+            : `Question ${step} of ${total}`;
+      }
+      if (progressBar) {
+        progressBar.style.width = `${(step / total) * 100}%`;
+      }
+      if (dimensionPill && dim) {
+        dimensionPill.textContent = t(dim.shortLabel, lang);
+      }
+      if (questionPrompt) {
+        questionPrompt.textContent = t(q.prompt, lang);
+      }
+      if (prevBtn) {
+        prevBtn.classList.toggle('invisible', currentIndex === 0);
+      }
+      if (!optionsList) return;
+
+      optionsList.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const isSelected = answers[currentIndex] === opt.score;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', String(isSelected));
+        btn.className = [
+          'group flex w-full cursor-pointer items-start gap-3.5 rounded-2xl border px-5 py-4 text-left transition-all duration-200',
+          isSelected
+            ? 'border-sage bg-sage-soft/70 text-ink'
+            : 'border-hairline bg-linen/50 text-ink hover:border-sage/45 hover:bg-white',
+        ].join(' ');
+
+        const dot = document.createElement('span');
+        dot.className = [
+          'mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors',
+          isSelected
+            ? 'border-sage bg-sage'
+            : 'border-mist/70 bg-transparent group-hover:border-sage/70',
+        ].join(' ');
+
+        if (isSelected) {
+          const inner = document.createElement('span');
+          inner.className = 'h-1.5 w-1.5 rounded-full bg-alabaster';
+          dot.appendChild(inner);
+        }
+
+        const label = document.createElement('span');
+        label.className = 'text-sm leading-relaxed sm:text-[15px]';
+        label.textContent = t(opt.text, lang);
+
+        btn.appendChild(dot);
+        btn.appendChild(label);
+
+        btn.addEventListener('click', () => {
+          if (advancing) return;
+          answers[currentIndex] = opt.score;
+          renderQuestion();
+          advancing = true;
+
+          window.setTimeout(() => {
+            advancing = false;
+            if (currentIndex < QUIZ_QUESTIONS.length - 1) {
+              currentIndex += 1;
+              renderQuestion();
+            } else {
+              showResults();
+            }
+          }, 210);
+        });
+
+        optionsList.appendChild(btn);
+        if (idx === 0 && currentIndex > 0) {
+          btn.dataset.firstOption = 'true';
+        }
+      });
+    }
+
+    function updateRadarSvg(result: QuizResult) {
+      const cx = 170;
+      const cy = 150;
+      const maxR = 90;
+      const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+
+      const coords = DIMENSIONS.map((dim, idx) => {
+        const pct = result.radarScores[dim.key] / 100;
+        const a = angles[idx];
+        return {
+          x: +(cx + Math.cos(a) * maxR * pct).toFixed(1),
+          y: +(cy + Math.sin(a) * maxR * pct).toFixed(1),
+        };
+      });
+
+      const poly = root?.querySelector<SVGPolygonElement>('[data-radar-polygon]');
+      if (poly) {
+        poly.setAttribute('points', coords.map((p) => `${p.x},${p.y}`).join(' '));
+      }
+
+      coords.forEach((p, idx) => {
+        const dot = root?.querySelector<SVGCircleElement>(`[data-radar-dot="${idx}"]`);
+        if (dot) {
+          dot.setAttribute('cx', String(p.x));
+          dot.setAttribute('cy', String(p.y));
+        }
+        const lbl = root?.querySelector<SVGTextElement>(`[data-radar-label="${idx}"]`);
+        if (lbl) {
+          lbl.textContent = t(DIMENSIONS[idx].shortLabel, lang);
+        }
+      });
+    }
+
+    function showResults() {
+      const numericAnswers = answers.map((v) => (v === null ? 0 : v));
+      const result = evaluateQuiz(numericAnswers);
+      latestResult = result;
+
+      headerEl?.classList.add('hidden');
+      quizStage?.classList.add('hidden');
+      resultStage?.classList.remove('hidden');
+
+      if (noisePill) {
+        const toneClasses =
+          result.noiseLevel.tone === 'sage'
+            ? 'bg-sage-soft text-sage-deep'
+            : 'bg-clay-soft text-[#946B4C]';
+        noisePill.className = `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-medium ${toneClasses}`;
+        noisePill.textContent = `${copy.noiseLoadLabel} · ${t(result.noiseLevel.label, lang)}`;
+      }
+
+      if (archetypeTitle) archetypeTitle.textContent = t(result.archetype.title, lang);
+      if (archetypeBadge) archetypeBadge.textContent = t(result.archetype.badge, lang);
+      if (archetypeQuote) archetypeQuote.textContent = `“${t(result.archetype.quote, lang)}”`;
+      if (archetypeSummary) archetypeSummary.textContent = t(result.archetype.summary, lang);
+
+      updateRadarSvg(result);
+
+      if (dimensionBars) {
+        dimensionBars.innerHTML = '';
+        DIMENSIONS.forEach((dim) => {
+          const score = result.radarScores[dim.key];
+          const row = document.createElement('div');
+          row.className = 'space-y-1.5';
+          row.innerHTML = `
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-ink">${t(dim.label, lang)}</span>
+              <span class="tabular-nums text-slate">${score} / 100</span>
+            </div>
+            <div class="h-1.5 w-full overflow-hidden rounded-full bg-parchment">
+              <div class="h-full rounded-full bg-sage/85 transition-all duration-700" style="width: ${score}%"></div>
+            </div>
+          `;
+          dimensionBars.appendChild(row);
+        });
+      }
+
+      if (actionsList) {
+        actionsList.innerHTML = '';
+        result.archetype.actions.forEach((action, idx) => {
+          const li = document.createElement('li');
+          li.className =
+            'flex items-start gap-3.5 rounded-2xl border border-hairline/80 bg-linen/60 px-5 py-4';
+          li.innerHTML = `
+            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage-soft text-xs font-semibold text-sage-deep">0${idx + 1}</span>
+            <span class="text-sm leading-relaxed text-ink">${t(action, lang)}</span>
+          `;
+          actionsList.appendChild(li);
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    prevBtn?.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex -= 1;
+        renderQuestion();
+      }
+    });
+
+    retakeBtn?.addEventListener('click', () => {
+      currentIndex = 0;
+      answers.fill(null);
+      latestResult = null;
+      resultStage?.classList.add('hidden');
+      headerEl?.classList.remove('hidden');
+      quizStage?.classList.remove('hidden');
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    downloadBtn?.addEventListener('click', async () => {
+      if (!latestResult || !downloadBtn || !downloadLabel) return;
+      downloadBtn.disabled = true;
+      downloadLabel.textContent = copy.savingCardBtn;
+
+      try {
+        const dataUrl = await renderShareCardPng(latestResult, lang);
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = `humancalm-${latestResult.archetype.key}-${lang}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        downloadLabel.textContent = copy.savedCardBtn;
+        window.setTimeout(() => {
+          if (downloadLabel) downloadLabel.textContent = copy.saveCardBtn;
+          if (downloadBtn) downloadBtn.disabled = false;
+        }, 2200);
+      } catch {
+        downloadLabel.textContent = copy.saveCardBtn;
+        downloadBtn.disabled = false;
+      }
+    });
+
+    renderQuestion();
+  }
+</script>

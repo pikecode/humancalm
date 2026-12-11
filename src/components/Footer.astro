@@ -1,0 +1,46 @@
+---
+import { SITE_COPY, getRoutePath, type Lang } from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = SITE_COPY[lang];
+---
+
+<footer class="mt-20 border-t border-hairline/80 bg-linen/60">
+  <div class="mx-auto max-w-5xl px-5 py-12 sm:px-8">
+    <div class="flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
+      <div class="max-w-md space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-sage"></span>
+          <span class="font-editorial text-lg font-medium text-ink">
+            {copy.brand}
+          </span>
+          <span class="text-xs text-mist">· {copy.footer.domain}</span>
+        </div>
+        <p class="text-sm leading-relaxed text-slate">
+          {copy.footer.note}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate">
+        <a href={getRoutePath(lang, 'check')} class="transition-colors hover:text-ink">
+          {copy.nav.check}
+        </a>
+        <a href={getRoutePath(lang, 'reset')} class="transition-colors hover:text-ink">
+          {copy.nav.reset}
+        </a>
+        <a href={getRoutePath(lang, 'ignore')} class="transition-colors hover:text-ink">
+          {copy.nav.ignore}
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/60 pt-6 text-xs text-mist">
+      <p>© {new Date().getFullYear()} {copy.footer.copyright}. {copy.tagline}</p>
+      <p>{copy.footer.domain}</p>
+    </div>
+  </div>
+</footer>

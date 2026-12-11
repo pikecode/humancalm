@@ -1,0 +1,138 @@
+---
+import {
+  SITE_COPY,
+  getAlternateLang,
+  getRoutePath,
+  type Lang,
+  type RouteKey,
+} from '../data/i18n';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  immersive?: boolean;
+}
+
+const { lang, route, immersive = false } = Astro.props;
+const copy = SITE_COPY[lang];
+const altLang = getAlternateLang(lang);
+const altHref = getRoutePath(altLang, route);
+
+const navItems: { key: RouteKey; label: string; href: string }[] = [
+  { key: 'check', label: copy.nav.check, href: getRoutePath(lang, 'check') },
+  { key: 'reset', label: copy.nav.reset, href: getRoutePath(lang, 'reset') },
+  { key: 'ignore', label: copy.nav.ignore, href: getRoutePath(lang, 'ignore') },
+];
+---
+
+<header
+  class:list={[
+    'relative z-20 w-full transition-colors',
+    immersive ? 'border-b border-transparent' : 'border-b border-hairline/75 bg-linen/80 backdrop-blur-md',
+  ]}
+>
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-3 px-5 py-4 sm:px-8 sm:py-5">
+    <a
+      href={getRoutePath(lang, 'home')}
+      class="group inline-flex items-center gap-2.5 text-ink transition-opacity hover:opacity-85"
+      aria-label="HumanCalm Home"
+    >
+      <span class="relative flex h-7 w-7 items-center justify-center" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" class="h-7 w-7">
+          <circle
+            cx="16"
+            cy="16"
+            r="14"
+            stroke="#4A6B5D"
+            stroke-opacity="0.24"
+            stroke-width="1.25"
+            class="transition-all duration-500 group-hover:stroke-opacity-45"
+          />
+          <circle
+            cx="16"
+            cy="16"
+            r="8.8"
+            stroke="#4A6B5D"
+            stroke-opacity="0.52"
+            stroke-width="1.25"
+          />
+          <circle cx="16" cy="16" r="3.6" fill="#4A6B5D" />
+        </svg>
+      </span>
+      <span class="font-editorial text-xl font-medium tracking-tight text-ink">
+        {copy.brand}
+      </span>
+    </a>
+
+    <div class="flex items-center gap-3 sm:gap-6">
+      <nav aria-label="Primary" class="hidden items-center gap-6 sm:flex">
+        {navItems.map((item) => {
+          const active = route === item.key;
+          return (
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'relative py-1 text-sm transition-colors',
+                active
+                  ? 'font-medium text-sage-deep'
+                  : 'text-slate hover:text-ink',
+              ]}
+            >
+              {item.label}
+              {active && (
+                <span class="absolute inset-x-0 -bottom-0.5 h-[1.5px] rounded-full bg-sage/80" />
+              )}
+            </a>
+          );
+        })}
+      </nav>
+
+      <a
+        href={altHref}
+        data-lang-switch={altLang}
+        aria-label={copy.nav.switchAria}
+        class="inline-flex items-center rounded-full border border-hairline bg-alabaster px-3 py-1 text-xs font-medium text-slate transition-colors hover:border-sage/40 hover:text-ink"
+      >
+        {copy.nav.switchLabel}
+      </a>
+    </div>
+
+    {/* Quiet mobile nav strip */}
+    <nav
+      aria-label="Mobile Primary"
+      class="flex w-full items-center gap-5 border-t border-hairline/60 pt-2.5 sm:hidden"
+    >
+      {navItems.map((item) => {
+        const active = route === item.key;
+        return (
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'text-xs transition-colors',
+              active ? 'font-semibold text-sage-deep' : 'text-slate',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+</header>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const target = el.dataset.langSwitch;
+      if (target) {
+        try {
+          localStorage.setItem('humancalm_lang', target);
+        } catch {
+          // Ignore storage restrictions
+        }
+      }
+    });
+  });
+</script>
