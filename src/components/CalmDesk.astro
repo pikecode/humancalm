@@ -247,12 +247,19 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           </div>
 
           <div class="flex items-center gap-2">
+            <span
+              data-mixer-live
+              class="hidden items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-1 text-[11px] font-medium text-sage-deep"
+            >
+              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-sage"></span>
+              <span>{d.mixer.statusPlaying}</span>
+            </span>
             <button
               type="button"
               data-mixer-mute
-              class="cursor-pointer rounded-full border border-hairline bg-linen/70 px-3.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40 hover:text-ink"
+              class="cursor-pointer rounded-full border border-sage bg-sage-soft px-3.5 py-1.5 text-xs font-medium text-sage-deep transition-colors hover:bg-sage hover:text-alabaster"
             >
-              {d.mixer.muteBtn}
+              {d.mixer.playBtn}
             </button>
             <button
               type="button"
@@ -565,7 +572,35 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     const toggleBtns = desk.querySelectorAll<HTMLButtonElement>('[data-track-toggle]');
     const presetBtns = desk.querySelectorAll<HTMLButtonElement>('[data-preset-id]');
     const muteBtn = desk.querySelector<HTMLButtonElement>('[data-mixer-mute]');
+    const liveBadge = desk.querySelector<HTMLElement>('[data-mixer-live]');
     const clearBtn = desk.querySelector<HTMLButtonElement>('[data-mixer-clear]');
+
+    function syncMixerControlState() {
+      const vols = mixer.getVolumes();
+      const anyActive = Object.values(vols).some((v) => v > 0);
+      const isPlaying = anyActive && !mixer.isMuted();
+
+      if (liveBadge) {
+        liveBadge.classList.toggle('inline-flex', isPlaying);
+        liveBadge.classList.toggle('hidden', !isPlaying);
+      }
+
+      if (muteBtn) {
+        if (!anyActive) {
+          muteBtn.textContent = copy.mixer.playBtn;
+          muteBtn.className =
+            'cursor-pointer rounded-full border border-sage bg-sage-soft px-3.5 py-1.5 text-xs font-medium text-sage-deep transition-colors hover:bg-sage hover:text-alabaster';
+        } else if (mixer.isMuted()) {
+          muteBtn.textContent = copy.mixer.unmuteBtn;
+          muteBtn.className =
+            'cursor-pointer rounded-full border border-sage bg-sage-soft px-3.5 py-1.5 text-xs font-medium text-sage-deep transition-colors hover:bg-sage hover:text-alabaster';
+        } else {
+          muteBtn.textContent = copy.mixer.muteBtn;
+          muteBtn.className =
+            'cursor-pointer rounded-full border border-hairline bg-linen/70 px-3.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40 hover:text-ink';
+        }
+      }
+    }
 
     function persistMix(volumes: MixerVolumes) {
       try {
@@ -603,9 +638,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
 
     function syncAllTracksUI(volumes: MixerVolumes) {
       (Object.keys(volumes) as TrackId[]).forEach((id) => syncTrackUI(id, volumes[id]));
-      if (muteBtn) {
-        muteBtn.textContent = mixer.isMuted() ? copy.mixer.unmuteBtn : copy.mixer.muteBtn;
-      }
+      syncMixerControlState();
     }
 
     sliders.forEach((slider) => {
@@ -615,9 +648,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
         if (mixer.isMuted() && val > 0) mixer.setMuted(false);
         mixer.setTrackVolume(id, val);
         syncTrackUI(id, val);
-        if (muteBtn) {
-          muteBtn.textContent = mixer.isMuted() ? copy.mixer.unmuteBtn : copy.mixer.muteBtn;
-        }
+        syncMixerControlState();
         persistMix(mixer.getVolumes());
       });
     });
@@ -631,9 +662,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
         if (mixer.isMuted() && next > 0) mixer.setMuted(false);
         mixer.setTrackVolume(id, next);
         syncTrackUI(id, next);
-        if (muteBtn) {
-          muteBtn.textContent = mixer.isMuted() ? copy.mixer.unmuteBtn : copy.mixer.muteBtn;
-        }
+        syncMixerControlState();
         persistMix(mixer.getVolumes());
       });
     });
@@ -679,9 +708,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       }
 
       mixer.setMuted(!mixer.isMuted());
-      if (muteBtn) {
-        muteBtn.textContent = mixer.isMuted() ? copy.mixer.unmuteBtn : copy.mixer.muteBtn;
-      }
+      syncMixerControlState();
     });
 
     clearBtn?.addEventListener('click', () => {

@@ -113,11 +113,13 @@ export const SITE_COPY = {
         eyebrow: 'Live Web Audio Mixer',
         title: 'Ambient Soundscapes',
         presetsLabel: 'Scenes:',
+        playBtn: '▶ Play Sound',
         muteBtn: 'Mute',
         unmuteBtn: 'Resume',
         clearBtn: 'Clear',
+        statusPlaying: 'Playing',
         footnote:
-          'Synthesized live in your browser — zero audio downloads, instant playback, saved locally for your next visit.',
+          'Synthesized live in your browser — zero audio downloads, instant playback. Click Play or any scene to begin.',
       },
       shredder: {
         eyebrow: 'Mental Declutter',
@@ -318,11 +320,13 @@ export const SITE_COPY = {
         eyebrow: '实时多音轨白噪音',
         title: '环境声混音台',
         presetsLabel: '一键场景：',
+        playBtn: '▶ 播放声音',
         muteBtn: '静音',
         unmuteBtn: '恢复',
         clearBtn: '清空',
+        statusPlaying: '正在播放',
         footnote:
-          '所有环境声均由浏览器 Web Audio 实时合成——零音频文件加载、即点即响，自动在本地记住你喜欢的配方。',
+          '由浏览器 Web Audio 实时合成（零音频下载）。点击「播放声音」、任一场景或下方音轨即可开始。',
       },
       shredder: {
         eyebrow: '大脑缓存清理',

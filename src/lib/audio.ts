@@ -12,11 +12,59 @@ interface TrackRuntime {
 
 function createAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
+
+  // Allow Web Audio playback on iOS Safari even if the hardware silent switch is toggled
+  try {
+    const nav = navigator as Navigator & {
+      audioSession?: { type: string };
+    };
+    if (nav.audioSession) {
+      nav.audioSession.type = 'playback';
+    }
+  } catch {
+    // Unsupported browser — ignore safely
+  }
+
   const AudioCtx =
     window.AudioContext ||
     (window as unknown as { webkitAudioContext?: typeof AudioContext })
       .webkitAudioContext;
   return AudioCtx ? new AudioCtx() : null;
+}
+
+/**
+ * Removes DC offset and normalizes buffer RMS so synthesized noise beds
+ * sit at a consistent, comfortably audible level (~ -12 dBFS) without clipping.
+ */
+function normalizeBuffer(buffer: AudioBuffer, targetRms = 0.24, maxPeak = 0.88): void {
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    const data = buffer.getChannelData(ch);
+    const len = data.length;
+
+    let sum = 0;
+    for (let i = 0; i < len; i++) sum += data[i];
+    const mean = sum / len;
+
+    let sqSum = 0;
+    let peak = 0;
+    for (let i = 0; i < len; i++) {
+      const v = data[i] - mean;
+      data[i] = v;
+      sqSum += v * v;
+      const abs = Math.abs(v);
+      if (abs > peak) peak = abs;
+    }
+
+    const rms = Math.sqrt(sqSum / len) || 1;
+    let scale = targetRms / rms;
+    if (peak * scale > maxPeak) {
+      scale = maxPeak / peak;
+    }
+
+    for (let i = 0; i < len; i++) {
+      data[i] *= scale;
+    }
+  }
 }
 
 function createPinkNoiseBuffer(ctx: AudioContext, seconds = 8): AudioBuffer {
@@ -43,9 +91,11 @@ function createPinkNoiseBuffer(ctx: AudioContext, seconds = 8): AudioBuffer {
       b5 = -0.7616 * b5 - white * 0.0168980;
       const pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
       b6 = white * 0.115926;
-      data[i] = pink * 0.045;
+      data[i] = pink;
     }
   }
+
+  normalizeBuffer(buffer, 0.24, 0.88);
   return buffer;
 }
 
@@ -58,21 +108,24 @@ function createBrownNoiseBuffer(ctx: AudioContext, seconds = 8): AudioBuffer {
     let lastOut = 0;
     for (let i = 0; i < length; i++) {
       const white = Math.random() * 2 - 1;
-      lastOut = (lastOut + 0.02 * white) / 1.02;
-      data[i] = lastOut * 0.65;
+      lastOut = (lastOut + 0.025 * white) / 1.025;
+      data[i] = lastOut;
     }
   }
+
+  normalizeBuffer(buffer, 0.26, 0.88);
   return buffer;
 }
 
 /**
  * 6-Channel Real-Time Web Audio Ambient Sound Mixer for the Calm Focus Desk.
  * Supports simultaneous mixing of rain, forest wind, fireplace, ocean tide,
- * warm cafe/library hum, and velvety pink noise — zero audio file downloads.
+ * warm room ambience, and velvety pink noise — zero external audio downloads.
  */
 export class CalmSoundMixer {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private limiter: DynamicsCompressorNode | null = null;
   private pinkBuffer: AudioBuffer | null = null;
   private brownBuffer: AudioBuffer | null = null;
   private tracks = new Map<TrackId, TrackRuntime>();
@@ -84,7 +137,7 @@ export class CalmSoundMixer {
     cafe: 0,
     pink: 0,
   };
-  private masterVolume = 0.82;
+  private masterVolume = 0.92;
   private muted = false;
 
   private ensureContext(): AudioContext | null {
@@ -99,8 +152,18 @@ export class CalmSoundMixer {
 
     if (!this.masterGain) {
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.muted ? 0.0001 : this.masterVolume;
-      this.masterGain.connect(this.ctx.destination);
+      this.masterGain.gain.value = this.muted ? 0 : this.masterVolume;
+
+      // Soft dynamics limiter prevents clipping even if all 6 channels are at 100%
+      this.limiter = this.ctx.createDynamicsCompressor();
+      this.limiter.threshold.value = -10;
+      this.limiter.knee.value = 18;
+      this.limiter.ratio.value = 6;
+      this.limiter.attack.value = 0.01;
+      this.limiter.release.value = 0.2;
+
+      this.masterGain.connect(this.limiter);
+      this.limiter.connect(this.ctx.destination);
     }
 
     if (!this.pinkBuffer) {
@@ -115,16 +178,18 @@ export class CalmSoundMixer {
 
   private gainForTrack(id: TrackId, pct: number): number {
     const norm = Math.max(0, Math.min(100, pct)) / 100;
-    const curve = norm * norm; // Natural perceptual volume taper
+    if (norm <= 0) return 0;
+    const curve = Math.pow(norm, 1.35);
+    // Filter-compensated ceilings so every soundscape is warm & clearly audible at 50-65%
     const ceilings: Record<TrackId, number> = {
-      rain: 0.42,
-      wind: 0.56,
-      fire: 0.52,
-      ocean: 0.48,
-      cafe: 0.44,
-      pink: 0.42,
+      rain: 1.05,
+      wind: 1.45,
+      fire: 1.4,
+      ocean: 1.25,
+      cafe: 1.35,
+      pink: 0.95,
     };
-    return Math.max(0.0001, curve * ceilings[id]);
+    return curve * ceilings[id];
   }
 
   private startTrack(id: TrackId, initialPct: number): void {
@@ -132,8 +197,8 @@ export class CalmSoundMixer {
     if (!ctx || !this.masterGain || !this.pinkBuffer || !this.brownBuffer) return;
 
     const gain = ctx.createGain();
-    const now = ctx.currentTime;
-    gain.gain.setValueAtTime(0.0001, now);
+    const target = this.gainForTrack(id, initialPct);
+    gain.gain.value = 0;
     gain.connect(this.masterGain);
 
     const nodes: AudioNode[] = [];
@@ -146,11 +211,11 @@ export class CalmSoundMixer {
 
       const hp = ctx.createBiquadFilter();
       hp.type = 'highpass';
-      hp.frequency.value = 240;
+      hp.frequency.value = 280;
 
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 2300;
+      lp.frequency.value = 3400;
       lp.Q.value = 0.45;
 
       src.connect(hp);
@@ -160,25 +225,25 @@ export class CalmSoundMixer {
       nodes.push(src, hp, lp);
 
       const dropTimer = window.setInterval(() => {
-        if (!this.ctx || !this.tracks.has('rain') || this.muted) return;
-        if (Math.random() > 0.52) return;
+        if (!this.ctx || !this.tracks.has('rain') || this.muted || this.ctx.state !== 'running') return;
+        if (Math.random() > 0.55) return;
         const t = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const dg = this.ctx.createGain();
         osc.type = 'sine';
-        const f = 920 + Math.random() * 1450;
+        const f = 980 + Math.random() * 1650;
         osc.frequency.setValueAtTime(f, t);
-        osc.frequency.exponentialRampToValueAtTime(f * 0.52, t + 0.06);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.52, t + 0.055);
 
         dg.gain.setValueAtTime(0.0001, t);
-        dg.gain.linearRampToValueAtTime(0.02 + Math.random() * 0.024, t + 0.008);
-        dg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+        dg.gain.linearRampToValueAtTime(0.09 + Math.random() * 0.09, t + 0.007);
+        dg.gain.exponentialRampToValueAtTime(0.0001, t + 0.068);
 
         osc.connect(dg);
         dg.connect(gain);
         osc.start(t);
-        osc.stop(t + 0.08);
-      }, 220);
+        osc.stop(t + 0.078);
+      }, 210);
       timers.push(dropTimer);
     } else if (id === 'wind') {
       const src = ctx.createBufferSource();
@@ -187,20 +252,20 @@ export class CalmSoundMixer {
 
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.value = 250;
-      bp.Q.value = 0.72;
+      bp.frequency.value = 280;
+      bp.Q.value = 0.62;
 
       const lfo = ctx.createOscillator();
       lfo.type = 'sine';
-      lfo.frequency.value = 0.085;
+      lfo.frequency.value = 0.09;
       const lfoGain = ctx.createGain();
-      lfoGain.gain.value = 140;
+      lfoGain.gain.value = 155;
       lfo.connect(lfoGain);
       lfoGain.connect(bp.frequency);
 
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 660;
+      lp.frequency.value = 820;
 
       src.connect(bp);
       bp.connect(lp);
@@ -216,14 +281,14 @@ export class CalmSoundMixer {
 
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 190;
-      lp.Q.value = 0.6;
+      lp.frequency.value = 240;
+      lp.Q.value = 0.55;
 
       const flickerLfo = ctx.createOscillator();
       flickerLfo.type = 'sine';
       flickerLfo.frequency.value = 0.35;
       const flickerGain = ctx.createGain();
-      flickerGain.gain.value = 45;
+      flickerGain.gain.value = 60;
       flickerLfo.connect(flickerGain);
       flickerGain.connect(lp.frequency);
 
@@ -233,17 +298,17 @@ export class CalmSoundMixer {
       flickerLfo.start();
       nodes.push(src, lp, flickerLfo, flickerGain);
 
-      // Cozy soft wood crackles
+      // Cozy crisp wood crackles
       const crackleTimer = window.setInterval(() => {
-        if (!this.ctx || !this.tracks.has('fire') || this.muted) return;
-        if (Math.random() > 0.38) return;
+        if (!this.ctx || !this.tracks.has('fire') || this.muted || this.ctx.state !== 'running') return;
+        if (Math.random() > 0.45) return;
 
         const t = this.ctx.currentTime;
-        const burstLen = Math.floor(this.ctx.sampleRate * (0.012 + Math.random() * 0.018));
+        const burstLen = Math.floor(this.ctx.sampleRate * (0.012 + Math.random() * 0.02));
         const burst = this.ctx.createBuffer(1, burstLen, this.ctx.sampleRate);
         const ch = burst.getChannelData(0);
         for (let i = 0; i < burstLen; i++) {
-          const env = Math.pow(1 - i / burstLen, 2.2);
+          const env = Math.pow(1 - i / burstLen, 2.0);
           ch[i] = (Math.random() * 2 - 1) * env;
         }
 
@@ -251,17 +316,17 @@ export class CalmSoundMixer {
         bSrc.buffer = burst;
         const hp = this.ctx.createBiquadFilter();
         hp.type = 'bandpass';
-        hp.frequency.value = 1800 + Math.random() * 2400;
-        hp.Q.value = 1.4;
+        hp.frequency.value = 1700 + Math.random() * 2500;
+        hp.Q.value = 1.2;
 
         const cg = this.ctx.createGain();
-        cg.gain.value = 0.16 + Math.random() * 0.24;
+        cg.gain.value = 0.45 + Math.random() * 0.4;
 
         bSrc.connect(hp);
         hp.connect(cg);
         cg.connect(gain);
         bSrc.start(t);
-      }, 170);
+      }, 155);
       timers.push(crackleTimer);
     } else if (id === 'ocean') {
       // Slow rhythmic waves rolling in and receding
@@ -271,23 +336,23 @@ export class CalmSoundMixer {
 
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 420;
-      lp.Q.value = 0.55;
+      lp.frequency.value = 540;
+      lp.Q.value = 0.5;
 
       const swellGain = ctx.createGain();
-      swellGain.gain.value = 0.65;
+      swellGain.gain.value = 0.72;
 
       const waveLfo = ctx.createOscillator();
       waveLfo.type = 'sine';
       waveLfo.frequency.value = 0.11; // ~9 sec per wave cycle
 
       const waveFreqGain = ctx.createGain();
-      waveFreqGain.gain.value = 260;
+      waveFreqGain.gain.value = 340;
       waveLfo.connect(waveFreqGain);
       waveFreqGain.connect(lp.frequency);
 
       const waveAmpGain = ctx.createGain();
-      waveAmpGain.gain.value = 0.32;
+      waveAmpGain.gain.value = 0.34;
       waveLfo.connect(waveAmpGain);
       waveAmpGain.connect(swellGain.gain);
 
@@ -298,26 +363,26 @@ export class CalmSoundMixer {
       waveLfo.start();
       nodes.push(src, lp, swellGain, waveLfo, waveFreqGain, waveAmpGain);
     } else if (id === 'cafe') {
-      // Soft cozy library/cafe warm room murmur (mid-low band-shaped noise + gentle organic swell)
+      // Soft cozy library/study warm indoor room ambience
       const src = ctx.createBufferSource();
       src.buffer = this.pinkBuffer;
       src.loop = true;
 
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.value = 390;
-      bp.Q.value = 0.65;
+      bp.frequency.value = 440;
+      bp.Q.value = 0.52;
 
       const lowShelf = ctx.createBiquadFilter();
       lowShelf.type = 'lowshelf';
-      lowShelf.frequency.value = 260;
-      lowShelf.gain.value = 4;
+      lowShelf.frequency.value = 280;
+      lowShelf.gain.value = 4.5;
 
       const lfo = ctx.createOscillator();
       lfo.type = 'sine';
       lfo.frequency.value = 0.16;
       const lfoGain = ctx.createGain();
-      lfoGain.gain.value = 80;
+      lfoGain.gain.value = 95;
       lfo.connect(lfoGain);
       lfoGain.connect(bp.frequency);
 
@@ -334,7 +399,7 @@ export class CalmSoundMixer {
 
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 720;
+      lp.frequency.value = 920;
       lp.Q.value = 0.45;
 
       src.connect(lp);
@@ -343,7 +408,16 @@ export class CalmSoundMixer {
       nodes.push(src, lp);
     }
 
-    gain.gain.linearRampToValueAtTime(this.gainForTrack(id, initialPct), now + 0.65);
+    // Use setTargetAtTime so fade-in never stalls if AudioContext resumes asynchronously on Safari
+    gain.gain.setTargetAtTime(target, ctx.currentTime, 0.16);
+    if (ctx.state === 'suspended') {
+      void ctx.resume().then(() => {
+        if (this.tracks.has(id)) {
+          gain.gain.setTargetAtTime(this.gainForTrack(id, this.volumes[id]), ctx.currentTime, 0.16);
+        }
+      });
+    }
+
     this.tracks.set(id, { gain, nodes, timers });
   }
 
@@ -358,8 +432,7 @@ export class CalmSoundMixer {
       const now = this.ctx.currentTime;
       try {
         runtime.gain.gain.cancelScheduledValues(now);
-        runtime.gain.gain.setValueAtTime(Math.max(runtime.gain.gain.value, 0.0001), now);
-        runtime.gain.gain.linearRampToValueAtTime(0.0001, now + 0.45);
+        runtime.gain.gain.setTargetAtTime(0, now, 0.12);
       } catch {
         // Ignore
       }
@@ -399,20 +472,22 @@ export class CalmSoundMixer {
       return;
     }
 
-    if (this.ctx) {
-      const now = this.ctx.currentTime;
+    const ctx = this.ensureContext();
+    if (ctx) {
+      const now = ctx.currentTime;
       existing.gain.gain.cancelScheduledValues(now);
-      existing.gain.gain.setTargetAtTime(this.gainForTrack(id, clamped), now, 0.12);
+      existing.gain.gain.setTargetAtTime(this.gainForTrack(id, clamped), now, 0.1);
     }
   }
 
   public applyPreset(preset: Partial<MixerVolumes>): void {
     const all: TrackId[] = ['rain', 'wind', 'fire', 'ocean', 'cafe', 'pink'];
     this.muted = false;
-    if (this.ctx && this.masterGain) {
-      const now = this.ctx.currentTime;
+    const ctx = this.ensureContext();
+    if (ctx && this.masterGain) {
+      const now = ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(this.masterVolume, now, 0.15);
+      this.masterGain.gain.setTargetAtTime(this.masterVolume, now, 0.12);
     }
     all.forEach((id) => {
       this.setTrackVolume(id, preset[id] ?? 0);
@@ -421,10 +496,11 @@ export class CalmSoundMixer {
 
   public setMuted(mute: boolean): void {
     this.muted = mute;
-    if (!this.ctx || !this.masterGain) return;
-    const now = this.ctx.currentTime;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setTargetAtTime(mute ? 0.0001 : this.masterVolume, now, 0.15);
+    this.masterGain.gain.setTargetAtTime(mute ? 0 : this.masterVolume, now, 0.12);
   }
 
   public isMuted(): boolean {
@@ -443,24 +519,32 @@ export class CalmSoundMixer {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    const now = ctx.currentTime;
-    const notes = [392.0, 587.33, 783.99]; // Warm G4 + D5 + soft G5 harmonic bell
-    notes.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+    const trigger = () => {
+      const now = ctx.currentTime;
+      const notes = [392.0, 587.33, 783.99]; // Warm G4 + D5 + soft G5 harmonic bell
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
 
-      const amp = idx === 0 ? 0.09 : idx === 1 ? 0.05 : 0.022;
-      g.gain.setValueAtTime(0.0001, now + idx * 0.11);
-      g.gain.linearRampToValueAtTime(amp, now + idx * 0.11 + 0.035);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 3.1);
+        const amp = idx === 0 ? 0.22 : idx === 1 ? 0.13 : 0.055;
+        g.gain.setValueAtTime(0.0001, now + idx * 0.11);
+        g.gain.linearRampToValueAtTime(amp, now + idx * 0.11 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 3.1);
 
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(now + idx * 0.11);
-      osc.stop(now + idx * 0.11 + 3.2);
-    });
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 3.2);
+      });
+    };
+
+    if (ctx.state === 'suspended') {
+      void ctx.resume().then(trigger);
+    } else {
+      trigger();
+    }
   }
 
   public stopAll(): void {
