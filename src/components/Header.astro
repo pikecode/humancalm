@@ -19,15 +19,17 @@ const altLang = getAlternateLang(lang);
 const altHref = getRoutePath(altLang, route);
 
 const navItems: { key: RouteKey; label: string; href: string }[] = [
-  { key: 'check', label: copy.nav.check, href: getRoutePath(lang, 'check') },
+  { key: 'home', label: copy.nav.home, href: getRoutePath(lang, 'home') },
   { key: 'reset', label: copy.nav.reset, href: getRoutePath(lang, 'reset') },
+  { key: 'check', label: copy.nav.check, href: getRoutePath(lang, 'check') },
   { key: 'ignore', label: copy.nav.ignore, href: getRoutePath(lang, 'ignore') },
 ];
 ---
 
 <header
+  data-zen-dim
   class:list={[
-    'relative z-20 w-full transition-colors',
+    'relative z-20 w-full transition-all duration-500',
     immersive ? 'border-b border-transparent' : 'border-b border-hairline/75 bg-linen/80 backdrop-blur-md',
   ]}
 >

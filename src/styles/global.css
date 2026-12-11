@@ -142,6 +142,69 @@
   transform: translateY(-1px);
 }
 
+/* Subtle atmospheric canvas moods (never harsh/neon) */
+html[data-mood="mist"] body {
+  background-color: #EEF2EE;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 18% -5%, rgba(74, 107, 93, 0.11), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 88% 10%, rgba(122, 154, 141, 0.08), transparent 60%);
+}
+
+html[data-mood="dusk"] body {
+  background-color: #F3ECE2;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 15% -5%, rgba(184, 139, 106, 0.13), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 88% 12%, rgba(74, 107, 93, 0.06), transparent 60%);
+}
+
+/* Zen focus mode gently dims secondary chrome */
+html[data-zen="true"] [data-zen-dim] {
+  opacity: 0.18;
+  transition: opacity 0.5s ease;
+}
+
+html[data-zen="true"] [data-zen-dim]:hover {
+  opacity: 0.9;
+}
+
+/* Tactile minimalist range slider for the ambient sound mixer */
+input[type="range"].calm-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-parchment);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].calm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-sage);
+  border: 2px solid var(--color-alabaster);
+  box-shadow: 0 1px 4px rgba(30, 36, 33, 0.2);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+input[type="range"].calm-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: var(--color-sage-deep);
+}
+
+input[type="range"].calm-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-sage);
+  border: 2px solid var(--color-alabaster);
+  box-shadow: 0 1px 4px rgba(30, 36, 33, 0.2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .calm-reveal,
   .calm-reveal-delay-1,

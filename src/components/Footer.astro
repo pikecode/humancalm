@@ -9,7 +9,7 @@ const { lang } = Astro.props;
 const copy = SITE_COPY[lang];
 ---
 
-<footer class="mt-20 border-t border-hairline/80 bg-linen/60">
+<footer data-zen-dim class="mt-20 border-t border-hairline/80 bg-linen/60 transition-opacity duration-500">
   <div class="mx-auto max-w-5xl px-5 py-12 sm:px-8">
     <div class="flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
       <div class="max-w-md space-y-2.5">
@@ -26,11 +26,14 @@ const copy = SITE_COPY[lang];
       </div>
 
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate">
-        <a href={getRoutePath(lang, 'check')} class="transition-colors hover:text-ink">
-          {copy.nav.check}
+        <a href={getRoutePath(lang, 'home')} class="transition-colors hover:text-ink">
+          {copy.nav.home}
         </a>
         <a href={getRoutePath(lang, 'reset')} class="transition-colors hover:text-ink">
           {copy.nav.reset}
+        </a>
+        <a href={getRoutePath(lang, 'check')} class="transition-colors hover:text-ink">
+          {copy.nav.check}
         </a>
         <a href={getRoutePath(lang, 'ignore')} class="transition-colors hover:text-ink">
           {copy.nav.ignore}

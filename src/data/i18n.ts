@@ -20,17 +20,18 @@ export const SITE_COPY = {
     brand: 'HumanCalm',
     tagline: 'Stay calm, clear, and human in the age of AI.',
     nav: {
+      home: 'Desk',
+      reset: '90s Breathe',
       check: '60s Radar',
-      reset: '90s Reset',
-      ignore: 'Permission to Ignore',
+      ignore: 'Ignore List',
       switchLabel: '中文',
       switchAria: 'Switch to Chinese',
     },
     meta: {
       home: {
-        title: 'HumanCalm — Stay calm, clear, and human in the age of AI',
+        title: 'HumanCalm — Calm Focus Desk & Ambient Soundscape for the AI Age',
         description:
-          'A quiet antidote to AI anxiety and FOMO. Take a 60-second AI Anxiety Radar check, breathe with a 90-second Calm Reset, and read what you can safely ignore this week.',
+          'A quiet browser sanctuary to keep open while you work. Mix real-time rain, wind, fireplace, and ocean sounds, run an unhurried focus timer, shred noisy thoughts, and tune out AI FOMO.',
       },
       check: {
         title: '60-Second AI Anxiety Radar — HumanCalm',
@@ -91,6 +92,56 @@ export const SITE_COPY = {
       manifestoEyebrow: 'Our Quiet Principle',
       manifestoQuote:
         '“Missing 95% of daily AI news will not leave you behind. Protecting your clarity, judgment, and calm is what keeps you irreplaceable.”',
+      companionHeading: 'More quiet instruments when you need them',
+      companionSub: 'Bookmark this desk for daily focus, or step into a quick reset whenever the feed gets loud.',
+    },
+    desk: {
+      eyebrow: 'Calm Focus Desk · Zero login · Local only',
+      nextAnchor: 'Another quiet thought',
+      statsEmpty: 'Fresh quiet day',
+      moodLabel: 'Canvas atmosphere',
+      moods: {
+        linen: 'Morning Linen',
+        mist: 'Forest Mist',
+        dusk: 'Warm Dusk',
+      },
+      zenOff: 'Zen Mode',
+      zenOn: 'Exit Zen',
+      timer: {
+        eyebrow: 'Unhurried Focus',
+        title: 'Focus Timer',
+        statusReady: 'Ready',
+        statusRunning: 'Focusing',
+        statusPaused: 'Paused',
+        statusDone: 'Complete',
+        ringCaption: 'One calm task',
+        intentionLabel: 'What is the one thing you are tending to right now?',
+        intentionPlaceholder: 'e.g. Draft two pages, read calmly, clear inbox…',
+        startBtn: 'Start Focus',
+        pauseBtn: 'Pause',
+        resumeBtn: 'Resume',
+        resetBtn: 'Reset',
+        doneMessage:
+          'Session complete. Take a slow breath, stretch your shoulders, and decide calmly what comes next.',
+      },
+      mixer: {
+        eyebrow: 'Live Web Audio Mixer',
+        title: 'Ambient Soundscapes',
+        presetsLabel: 'Scenes:',
+        muteBtn: 'Mute',
+        unmuteBtn: 'Resume',
+        clearBtn: 'Clear',
+        footnote:
+          'Synthesized live in your browser — zero audio downloads, instant playback, saved locally for your next visit.',
+      },
+      shredder: {
+        eyebrow: 'Mental Declutter',
+        title: 'Worry Shredder',
+        privacy: 'Never saved · Vanishes in memory',
+        placeholder:
+          'Drop a racing thought, viral AI headline, or quiet worry here — then watch it dissolve…',
+        releaseBtn: 'Let it go',
+      },
     },
     check: {
       eyebrow: '60-Second Self-Check',
@@ -189,17 +240,18 @@ export const SITE_COPY = {
     brand: 'HumanCalm',
     tagline: '在 AI 狂飙的时代，守住人的平静、清晰与掌控感。',
     nav: {
-      check: '60 秒自测',
-      reset: '90 秒复位',
-      ignore: '安心忽略清单',
+      home: '冷静工作台',
+      reset: '90 秒呼吸',
+      check: '焦虑雷达',
+      ignore: '忽略清单',
       switchLabel: 'EN',
       switchAria: '切换到英文',
     },
     meta: {
       home: {
-        title: 'HumanCalm — AI 时代的人类定心与反焦虑轻工具',
+        title: 'HumanCalm — AI 时代的常驻冷静工作台与白噪音专注空间',
         description:
-          '告别 AI 焦虑与信息过载。60 秒测出你的焦虑雷达画像，用 90 秒呼吸引导与白噪音立刻静下来，每周收获一份“可以放心忽略”的去噪清单。',
+          '打开即可常驻标签页的安静空间：6 音轨实时白噪音混音（细雨/林风/壁炉/海浪）、不焦虑专注钟与焦虑碎纸机，帮你在喧嚣的 AI 时代守住专注与平静。',
       },
       check: {
         title: '60 秒 AI 焦虑雷达自测 — HumanCalm',
@@ -260,6 +312,56 @@ export const SITE_COPY = {
       manifestoEyebrow: '我们的克制主张',
       manifestoQuote:
         '“错过 95% 的日常 AI 快讯不会让你掉队。保护好你的清晰、判断力与内心平静，才是让你不可替代的真正底气。”',
+      companionHeading: '需要时顺手取用的安静配套',
+      companionSub: '平时把工作台常驻在浏览器里；当信息流太吵时，也可以随时做一次呼吸复位或焦虑自测。',
+    },
+    desk: {
+      eyebrow: '冷静专注工作台 · 免登录 · 纯本地运行',
+      nextAnchor: '换一句定心话',
+      statsEmpty: '新的一天，慢慢开始',
+      moodLabel: '画布氛围',
+      moods: {
+        linen: '晨光米白',
+        mist: '鼠尾草雾',
+        dusk: '暮色暖灯',
+      },
+      zenOff: '沉浸模式',
+      zenOn: '退出沉浸',
+      timer: {
+        eyebrow: '不焦虑计时',
+        title: '专注钟',
+        statusReady: '待开始',
+        statusRunning: '专注中',
+        statusPaused: '已暂停',
+        statusDone: '已完成',
+        ringCaption: '只做一件小事',
+        intentionLabel: '接下来这段时间，只安心照顾哪一件小事？',
+        intentionPlaceholder: '例如：安静写完两段文案、读 15 页书、整理手头任务…',
+        startBtn: '开始专注',
+        pauseBtn: '暂停',
+        resumeBtn: '继续',
+        resetBtn: '重置',
+        doneMessage:
+          '这一轮专注完成了。深吸一口气、活动一下肩膀，不慌不忙再决定下一步。',
+      },
+      mixer: {
+        eyebrow: '实时多音轨白噪音',
+        title: '环境声混音台',
+        presetsLabel: '一键场景：',
+        muteBtn: '静音',
+        unmuteBtn: '恢复',
+        clearBtn: '清空',
+        footnote:
+          '所有环境声均由浏览器 Web Audio 实时合成——零音频文件加载、即点即响，自动在本地记住你喜欢的配方。',
+      },
+      shredder: {
+        eyebrow: '大脑缓存清理',
+        title: '焦虑碎纸机',
+        privacy: '永不保存 · 飘散即清空',
+        placeholder:
+          '把此刻让你分神的新闻标题、学不完工具的慌张或脑海杂念敲进来，然后放它飘散…',
+        releaseBtn: '放它飘散',
+      },
     },
     check: {
       eyebrow: '60 秒轻量自测',
