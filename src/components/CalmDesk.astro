@@ -209,16 +209,39 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           <button
             type="button"
             data-timer-toggle
-            class="calm-btn-primary flex-1 cursor-pointer rounded-full px-5 py-3 text-sm font-medium"
+            class="calm-btn-primary inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent px-5 text-sm font-medium active:scale-[0.98]"
           >
-            {d.timer.startBtn}
+            <svg
+              data-timer-icon-play
+              class="h-3.5 w-3.5 translate-x-[0.5px]"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M4.2 2.55a1 1 0 0 1 1.5-.87l8.2 4.95a1 1 0 0 1 0 1.74l-8.2 4.95a1 1 0 0 1-1.5-.87V2.55Z" />
+            </svg>
+            <svg
+              data-timer-icon-pause
+              class="hidden h-3.5 w-3.5"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <rect x="3.5" y="2.5" width="3.2" height="11" rx="1.1" />
+              <rect x="9.3" y="2.5" width="3.2" height="11" rx="1.1" />
+            </svg>
+            <span data-timer-toggle-label>{d.timer.startBtn}</span>
           </button>
           <button
             type="button"
             data-timer-reset
-            class="calm-btn-secondary cursor-pointer rounded-full px-4 py-3 text-sm font-medium text-slate"
+            class="calm-btn-secondary inline-flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-slate hover:border-clay/45 hover:text-[#946B4C] active:scale-[0.98]"
           >
-            {d.timer.resetBtn}
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>{d.timer.resetBtn}</span>
           </button>
         </div>
 
@@ -853,8 +876,30 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     const timerStatus = desk.querySelector<HTMLElement>('[data-timer-status]');
     const intentionInput = desk.querySelector<HTMLInputElement>('[data-intention-input]');
     const timerToggleBtn = desk.querySelector<HTMLButtonElement>('[data-timer-toggle]');
+    const timerToggleLabel = desk.querySelector<HTMLElement>('[data-timer-toggle-label]');
+    const timerIconPlay = desk.querySelector<SVGElement>('[data-timer-icon-play]');
+    const timerIconPause = desk.querySelector<SVGElement>('[data-timer-icon-pause]');
     const timerResetBtn = desk.querySelector<HTMLButtonElement>('[data-timer-reset]');
     const timerDoneBanner = desk.querySelector<HTMLElement>('[data-timer-done-banner]');
+
+    function syncTimerToggleButton(state: 'ready' | 'running' | 'paused') {
+      if (timerToggleLabel) {
+        timerToggleLabel.textContent =
+          state === 'running'
+            ? copy.timer.pauseBtn
+            : state === 'paused'
+              ? copy.timer.resumeBtn
+              : copy.timer.startBtn;
+      }
+      timerIconPlay?.classList.toggle('hidden', state === 'running');
+      timerIconPause?.classList.toggle('hidden', state !== 'running');
+      if (timerToggleBtn) {
+        timerToggleBtn.className =
+          state === 'running'
+            ? 'inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-sage/30 bg-sage-soft/85 px-5 text-sm font-medium text-sage-deep transition-all duration-200 hover:border-sage/55 hover:bg-sage-soft active:scale-[0.98]'
+            : 'calm-btn-primary inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent px-5 text-sm font-medium active:scale-[0.98]';
+      }
+    }
 
     const CIRCUMFERENCE = 2 * Math.PI * 96; // 603.186
     let selectedMinutes = 25;
@@ -913,7 +958,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
         renderStats();
       }
 
-      if (timerToggleBtn) timerToggleBtn.textContent = copy.timer.startBtn;
+      syncTimerToggleButton('ready');
       if (timerStatus) timerStatus.textContent = copy.timer.statusDone;
       timerDoneBanner?.classList.remove('hidden');
     }
@@ -926,7 +971,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       timerRunning = true;
       endTimestamp = Date.now() + remainingSeconds * 1000;
 
-      if (timerToggleBtn) timerToggleBtn.textContent = copy.timer.pauseBtn;
+      syncTimerToggleButton('running');
       if (timerStatus) timerStatus.textContent = copy.timer.statusRunning;
       updateTimerUI();
 
@@ -943,7 +988,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
 
     function pauseTimer() {
       stopTimerInterval();
-      if (timerToggleBtn) timerToggleBtn.textContent = copy.timer.resumeBtn;
+      syncTimerToggleButton('paused');
       if (timerStatus) timerStatus.textContent = copy.timer.statusPaused;
       updateTimerUI();
     }
@@ -957,7 +1002,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       stopTimerInterval();
       remainingSeconds = totalSeconds;
       timerDoneBanner?.classList.add('hidden');
-      if (timerToggleBtn) timerToggleBtn.textContent = copy.timer.startBtn;
+      syncTimerToggleButton('ready');
       if (timerStatus) timerStatus.textContent = copy.timer.statusReady;
       updateTimerUI();
     });
@@ -984,7 +1029,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           MODE_IDLE.split(' ').forEach((c) => b.classList.toggle(c, !active));
         });
 
-        if (timerToggleBtn) timerToggleBtn.textContent = copy.timer.startBtn;
+        syncTimerToggleButton('ready');
         if (timerStatus) timerStatus.textContent = copy.timer.statusReady;
         updateTimerUI();
       });

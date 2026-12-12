@@ -247,34 +247,67 @@ const homeHref = getRoutePath(lang, 'home');
     </div>
 
     {/* Primary Playback Controls */}
-    <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+    <div class="flex min-h-12 items-center justify-center">
       <button
         type="button"
         data-start-btn
-        class="calm-btn-primary inline-flex min-w-[160px] cursor-pointer items-center justify-center rounded-full px-7 py-3 text-sm font-medium sm:py-3.5"
+        class="calm-btn-primary inline-flex h-12 min-w-[184px] cursor-pointer items-center justify-center gap-2.5 rounded-full px-7 text-sm font-medium shadow-[0_8px_22px_-12px_rgba(59,88,76,0.55)] active:scale-[0.98]"
       >
-        {r.startBtn}
+        <svg class="h-3.5 w-3.5 translate-x-[0.5px]" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M4.2 2.55a1 1 0 0 1 1.5-.87l8.2 4.95a1 1 0 0 1 0 1.74l-8.2 4.95a1 1 0 0 1-1.5-.87V2.55Z" />
+        </svg>
+        <span>{r.startBtn}</span>
       </button>
 
-      <button
-        type="button"
-        data-pause-btn
-        class="calm-btn-secondary hidden min-w-[120px] cursor-pointer items-center justify-center rounded-full px-6 py-3 text-sm font-medium"
+      <div
+        data-active-controls
+        class="hidden items-center justify-center gap-2.5 sm:gap-3"
       >
-        {r.pauseBtn}
-      </button>
+        <button
+          type="button"
+          data-pause-btn
+          class="inline-flex h-12 min-w-[136px] cursor-pointer items-center justify-center gap-2 rounded-full border border-sage/30 bg-sage-soft/85 px-6 text-sm font-medium text-sage-deep transition-all duration-200 hover:border-sage/55 hover:bg-sage-soft active:scale-[0.98]"
+        >
+          <svg
+            data-icon-pause
+            class="h-3.5 w-3.5"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <rect x="3.5" y="2.5" width="3.2" height="11" rx="1.1" />
+            <rect x="9.3" y="2.5" width="3.2" height="11" rx="1.1" />
+          </svg>
+          <svg
+            data-icon-resume
+            class="hidden h-3.5 w-3.5 translate-x-[0.5px]"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M4.2 2.55a1 1 0 0 1 1.5-.87l8.2 4.95a1 1 0 0 1 0 1.74l-8.2 4.95a1 1 0 0 1-1.5-.87V2.55Z" />
+          </svg>
+          <span data-pause-label>{r.pauseBtn}</span>
+        </button>
 
-      <button
-        type="button"
-        data-stop-btn
-        class="hidden cursor-pointer rounded-full px-4 py-3 text-xs font-medium text-mist transition-colors hover:text-ink"
-      >
-        {r.stopBtn}
-      </button>
+        <button
+          type="button"
+          data-stop-btn
+          class="inline-flex h-12 min-w-[104px] cursor-pointer items-center justify-center gap-2 rounded-full border border-hairline bg-alabaster px-5 text-sm font-medium text-slate transition-all duration-200 hover:border-clay/50 hover:bg-clay-soft/45 hover:text-[#946B4C] active:scale-[0.98]"
+        >
+          <svg class="h-3 w-3" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="3" width="10" height="10" rx="2.2" />
+          </svg>
+          <span>{r.stopBtn}</span>
+        </button>
+      </div>
     </div>
 
     {/* Unified Mode-Aware Settings Card */}
-    <div class="editorial-card mx-auto mt-6 max-w-2xl rounded-3xl p-4 sm:mt-8 sm:p-6">
+    <div
+      data-settings-card
+      class="editorial-card mx-auto mt-6 max-w-2xl rounded-3xl p-4 transition-opacity duration-500 sm:mt-8 sm:p-6"
+    >
       <div class="grid grid-cols-2 gap-4 text-left sm:grid-cols-3 sm:gap-5">
         {/* Column 1: Duration (Breath: 90s/3m | Space: 3m fixed | Scan: 3m/5m) */}
         <div>
@@ -548,8 +581,13 @@ const homeHref = getRoutePath(lang, 'home');
     const voiceFallbackEl = root.querySelector<HTMLElement>('[data-voice-fallback]');
 
     const startBtn = root.querySelector<HTMLButtonElement>('[data-start-btn]');
+    const activeControls = root.querySelector<HTMLElement>('[data-active-controls]');
     const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause-btn]');
+    const pauseLabel = root.querySelector<HTMLElement>('[data-pause-label]');
+    const iconPause = root.querySelector<SVGElement>('[data-icon-pause]');
+    const iconResume = root.querySelector<SVGElement>('[data-icon-resume]');
     const stopBtn = root.querySelector<HTMLButtonElement>('[data-stop-btn]');
+    const settingsCard = root.querySelector<HTMLElement>('[data-settings-card]');
     const againBtn = root.querySelector<HTMLButtonElement>('[data-again-btn]');
 
     const durationBtns = root.querySelectorAll<HTMLButtonElement>('[data-duration]');
@@ -847,6 +885,35 @@ const homeHref = getRoutePath(lang, 'home');
       releaseWakeLock();
     }
 
+    function syncPlaybackButtons() {
+      if (!running) {
+        startBtn?.classList.remove('hidden');
+        activeControls?.classList.add('hidden');
+        activeControls?.classList.remove('flex');
+        settingsCard?.classList.remove('opacity-60', 'hover:opacity-100');
+        return;
+      }
+
+      startBtn?.classList.add('hidden');
+      activeControls?.classList.remove('hidden');
+      activeControls?.classList.add('flex');
+
+      if (pauseLabel) {
+        pauseLabel.textContent = paused ? copy.resumeBtn : copy.pauseBtn;
+      }
+      iconPause?.classList.toggle('hidden', paused);
+      iconResume?.classList.toggle('hidden', !paused);
+
+      if (pauseBtn) {
+        pauseBtn.className = paused
+          ? 'calm-btn-primary inline-flex h-12 min-w-[136px] cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent px-6 text-sm font-medium shadow-[0_8px_22px_-12px_rgba(59,88,76,0.55)] active:scale-[0.98]'
+          : 'inline-flex h-12 min-w-[136px] cursor-pointer items-center justify-center gap-2 rounded-full border border-sage/30 bg-sage-soft/85 px-6 text-sm font-medium text-sage-deep transition-all duration-200 hover:border-sage/55 hover:bg-sage-soft active:scale-[0.98]';
+      }
+
+      settingsCard?.classList.toggle('opacity-60', !paused);
+      settingsCard?.classList.toggle('hover:opacity-100', !paused);
+    }
+
     function finishSession(completed: boolean) {
       running = false;
       paused = false;
@@ -862,10 +929,7 @@ const homeHref = getRoutePath(lang, 'home');
       }
       audio.stop();
       setPillStates(soundBtns, 'data-sound', 'off');
-
-      startBtn?.classList.remove('hidden');
-      pauseBtn?.classList.add('hidden');
-      stopBtn?.classList.add('hidden');
+      syncPlaybackButtons();
 
       if (completed) {
         if (doneTitle) {
@@ -1042,10 +1106,7 @@ const homeHref = getRoutePath(lang, 'home');
         audio.playStepChime();
       }
 
-      startBtn?.classList.add('hidden');
-      pauseBtn?.classList.remove('hidden');
-      stopBtn?.classList.remove('hidden');
-      if (pauseBtn) pauseBtn.textContent = copy.pauseBtn;
+      syncPlaybackButtons();
 
       void requestWakeLock();
       evaluateProgress();
@@ -1064,7 +1125,7 @@ const homeHref = getRoutePath(lang, 'home');
     startBtn?.addEventListener('click', startSession);
     againBtn?.addEventListener('click', startSession);
 
-    pauseBtn?.addEventListener('click', () => {
+    function togglePause() {
       if (!running) return;
       if (!paused) {
         accumulatedMs = getElapsedMs();
@@ -1077,8 +1138,22 @@ const homeHref = getRoutePath(lang, 'home');
         void requestWakeLock();
         evaluateProgress();
       }
-      if (pauseBtn) {
-        pauseBtn.textContent = paused ? copy.resumeBtn : copy.pauseBtn;
+      syncPlaybackButtons();
+    }
+
+    pauseBtn?.addEventListener('click', togglePause);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' || e.repeat) return;
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'BUTTON', 'A', 'SELECT'].includes(target.tagName)) {
+        return;
+      }
+      e.preventDefault();
+      if (!running) {
+        startSession();
+      } else {
+        togglePause();
       }
     });
 
