@@ -5,8 +5,10 @@ export type PracticeMode = 'breath' | 'space' | 'scan';
 
 export type GuidanceMode = 'voice' | 'chime' | 'off';
 
+const VOICE_PACK_VERSION = '2';
+
 export function getVoiceClipUrl(lang: Lang, clipId: string): string {
-  return `/audio/voice/${lang}/${clipId}.mp3`;
+  return `/audio/voice/${lang}/${clipId}.mp3?v=${VOICE_PACK_VERSION}`;
 }
 
 export function getSpacePromptClipId(stepIdx: number, promptIdx: number): string {
