@@ -5,7 +5,7 @@ export type PracticeMode = 'breath' | 'space' | 'scan';
 
 export type GuidanceMode = 'voice' | 'chime' | 'off';
 
-const VOICE_PACK_VERSION = '2';
+const VOICE_PACK_VERSION = '3';
 
 export function getVoiceClipUrl(lang: Lang, clipId: string): string {
   return `/audio/voice/${lang}/${clipId}.mp3?v=${VOICE_PACK_VERSION}`;
