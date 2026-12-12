@@ -11,25 +11,22 @@ const resetHref = getRoutePath(lang, 'reset');
 ---
 
 <div
-  class="mx-auto max-w-3xl px-4 py-7 sm:px-8 sm:py-16"
+  class="mx-auto max-w-3xl px-4 py-5 sm:px-8 sm:py-14"
   data-check-app
   data-lang={lang}
 >
   {/* Intro Header (visible during quiz) */}
   <header class="calm-reveal text-center" data-check-header>
-    <p class="text-xs font-medium tracking-widest text-sage uppercase">
-      {c.eyebrow}
-    </p>
-    <h1 class="mt-3 font-editorial text-3xl font-medium text-ink sm:text-5xl">
+    <h1 class="text-balance font-editorial text-3xl font-medium text-ink sm:text-5xl">
       {c.title}
     </h1>
-    <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate sm:text-base">
+    <p class="mx-auto mt-2.5 max-w-xl text-balance text-sm leading-relaxed text-slate sm:mt-3 sm:text-base">
       {c.subtitle}
     </p>
   </header>
 
   {/* Quiz Stage */}
-  <section class="calm-reveal-delay-1 mt-7 sm:mt-10" data-quiz-stage>
+  <section class="calm-reveal-delay-1 mt-5 sm:mt-9" data-quiz-stage>
     <div class="editorial-card rounded-3xl p-5 sm:rounded-[2rem] sm:p-10">
       {/* Progress */}
       <div class="flex items-center justify-between text-xs text-mist">
@@ -38,7 +35,7 @@ const resetHref = getRoutePath(lang, 'reset');
         </span>
         <span data-dimension-pill class="rounded-full bg-parchment px-2.5 py-0.5 font-medium text-slate"></span>
       </div>
-      <div class="mt-3 h-1 w-full overflow-hidden rounded-full bg-parchment">
+      <div class="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-parchment sm:mt-3">
         <div
           data-progress-bar
           class="h-full rounded-full bg-sage transition-all duration-500 ease-out"
@@ -47,26 +44,27 @@ const resetHref = getRoutePath(lang, 'reset');
       </div>
 
       {/* Question Prompt */}
-      <div class="mt-8 min-h-[4.5rem]" data-question-wrap>
+      <div class="mt-6 min-h-[3.5rem] sm:mt-8 sm:min-h-[4.5rem]" data-question-wrap>
         <h2
           data-question-prompt
-          class="font-editorial text-2xl leading-snug font-medium text-ink sm:text-[1.7rem]"
+          tabindex="-1"
+          class="font-editorial text-xl leading-snug font-medium text-ink focus:outline-none sm:text-[1.7rem]"
         ></h2>
       </div>
 
       {/* 4 Options */}
-      <div class="mt-6 space-y-3" data-options-list role="radiogroup"></div>
+      <div class="mt-4 space-y-2.5 sm:mt-6 sm:space-y-3" data-options-list role="radiogroup"></div>
 
       {/* Footer Nav */}
-      <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/70 pt-4 sm:mt-8 sm:pt-5">
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/70 pt-4 sm:mt-8 sm:pt-5">
         <button
           type="button"
           data-prev-btn
-          class="invisible cursor-pointer py-1 text-xs font-medium text-slate transition-colors hover:text-ink"
+          class="hidden cursor-pointer py-1 text-xs font-medium text-slate transition-colors hover:text-ink"
         >
           ← {c.back}
         </button>
-        <p class="text-[11px] text-mist">{c.privacyNote}</p>
+        <p class="ml-auto text-xs text-mist">{c.privacyNote}</p>
       </div>
     </div>
   </section>
@@ -239,14 +237,10 @@ const resetHref = getRoutePath(lang, 'reset');
         {c.cardModalHint}
       </p>
 
-      <div class="mt-3 flex-1 overflow-auto rounded-2xl border border-hairline bg-linen p-1.5">
-        <img
-          data-card-modal-img
-          src=""
-          alt={c.cardModalTitle}
-          class="mx-auto h-auto w-full rounded-xl"
-        />
-      </div>
+      <div
+        data-card-modal-img-wrap
+        class="mt-3 flex-1 overflow-auto rounded-2xl border border-hairline bg-linen p-1.5"
+      ></div>
 
       <div class="mt-4 flex items-center gap-2.5">
         <button
@@ -306,7 +300,7 @@ const resetHref = getRoutePath(lang, 'reset');
     const downloadLabel = root.querySelector<HTMLElement>('[data-download-label]');
     const retakeBtn = root.querySelector<HTMLButtonElement>('[data-retake-btn]');
     const cardModal = root.querySelector<HTMLElement>('[data-card-modal]');
-    const cardModalImg = root.querySelector<HTMLImageElement>('[data-card-modal-img]');
+    const cardModalImgWrap = root.querySelector<HTMLElement>('[data-card-modal-img-wrap]');
     const cardModalDownload = root.querySelector<HTMLButtonElement>('[data-card-modal-download]');
     const cardModalCloses = root.querySelectorAll<HTMLButtonElement>('[data-card-modal-close]');
 
@@ -325,7 +319,16 @@ const resetHref = getRoutePath(lang, 'reset');
     function openCardModal(dataUrl: string, filename: string) {
       latestCardDataUrl = dataUrl;
       latestCardFilename = filename;
-      if (cardModalImg) cardModalImg.src = dataUrl;
+      if (cardModalImgWrap) {
+        let img = cardModalImgWrap.querySelector<HTMLImageElement>('img');
+        if (!img) {
+          img = document.createElement('img');
+          img.alt = copy.cardModalTitle;
+          img.className = 'mx-auto h-auto w-full rounded-xl';
+          cardModalImgWrap.appendChild(img);
+        }
+        img.src = dataUrl;
+      }
       cardModal?.classList.remove('hidden');
       cardModal?.classList.add('flex');
     }
@@ -396,7 +399,7 @@ const resetHref = getRoutePath(lang, 'reset');
         questionPrompt.textContent = t(q.prompt, lang);
       }
       if (prevBtn) {
-        prevBtn.classList.toggle('invisible', currentIndex === 0);
+        prevBtn.classList.toggle('hidden', currentIndex === 0);
       }
       if (!optionsList) return;
 
@@ -408,7 +411,7 @@ const resetHref = getRoutePath(lang, 'reset');
         btn.setAttribute('role', 'radio');
         btn.setAttribute('aria-checked', String(isSelected));
         btn.className = [
-          'group flex w-full cursor-pointer items-start gap-3.5 rounded-2xl border px-5 py-4 text-left transition-all duration-200',
+          'group flex w-full cursor-pointer items-start gap-3.5 rounded-2xl border px-4 py-3.5 text-left transition-all duration-200 sm:px-5 sm:py-4',
           isSelected
             ? 'border-sage bg-sage-soft/70 text-ink'
             : 'border-hairline bg-linen/50 text-ink hover:border-sage/45 hover:bg-white',
@@ -446,10 +449,11 @@ const resetHref = getRoutePath(lang, 'reset');
             if (currentIndex < QUIZ_QUESTIONS.length - 1) {
               currentIndex += 1;
               renderQuestion();
+              questionPrompt?.focus({ preventScroll: true });
             } else {
               showResults();
             }
-          }, 210);
+          }, 260);
         });
 
         optionsList.appendChild(btn);

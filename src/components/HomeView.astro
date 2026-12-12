@@ -32,21 +32,21 @@ const latestIssue = IGNORE_ISSUES[0];
       </div>
 
       <div class="mt-8 grid gap-5 md:grid-cols-3">
-        {/* Card 1: Mindful Practice (Breath, 3-Min Space, Body Scan) */}
-        <div class="editorial-card flex flex-col justify-between rounded-3xl p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/35">
+        {/* Card 1: Mindful Practice (Breath, 3-Min Space, Body Scan — stretched card link + nested sub-mode pills) */}
+        <div class="editorial-card group relative flex flex-col justify-between rounded-3xl p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/35">
           <div>
             <span class="text-xs font-medium tracking-wide text-sage">
               {h.cards.reset.badge}
             </span>
             <h3 class="mt-2.5 font-editorial text-xl font-medium text-ink">
-              <a href={getRoutePath(lang, 'reset')} class="hover:text-sage-deep">
+              <a href={getRoutePath(lang, 'reset')} class="after:absolute after:inset-0 hover:text-sage-deep">
                 {h.cards.reset.title}
               </a>
             </h3>
             <p class="mt-2.5 text-sm leading-relaxed text-slate">
               {h.cards.reset.body}
             </p>
-            <div class="mt-4 flex flex-wrap gap-1.5">
+            <div class="relative z-10 mt-4 flex flex-wrap gap-1.5">
               <a
                 href={`${getRoutePath(lang, 'reset')}?mode=breath`}
                 class="rounded-full border border-hairline bg-linen/70 px-2.5 py-1 text-[11px] font-medium text-slate transition-colors hover:border-sage/45 hover:text-sage-deep"
@@ -133,7 +133,7 @@ const latestIssue = IGNORE_ISSUES[0];
       <div class="editorial-card overflow-hidden rounded-3xl p-5 sm:rounded-[2rem] sm:p-10">
         <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-hairline/80 pb-5">
           <div>
-            <p class="text-xs font-medium tracking-wider text-clay uppercase">
+            <p class="text-xs font-medium tracking-wider text-clay-deep uppercase">
               {h.ignorePreviewEyebrow} · {t(latestIssue.dateLabel, lang)}
             </p>
             <h2 class="mt-1.5 font-editorial text-2xl font-medium text-ink sm:text-3xl">
@@ -164,7 +164,7 @@ const latestIssue = IGNORE_ISSUES[0];
           ))}
         </div>
 
-        <div class="mt-7 rounded-2xl border border-sage/15 bg-sage-soft/65 px-5 py-4 sm:px-6">
+        <div class="mt-7 rounded-2xl bg-sage-soft/70 px-5 py-4 sm:px-6">
           <p class="text-xs font-semibold tracking-wide text-sage-deep uppercase">
             {h.ignorePreviewKeepLabel}
           </p>

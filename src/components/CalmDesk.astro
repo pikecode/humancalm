@@ -25,15 +25,15 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
 >
   {/* Top Desk Bar: Quiet Anchor + Mood Switcher + Zen Toggle */}
   <div class="calm-reveal flex flex-col justify-between gap-3.5 border-b border-hairline/75 pb-5 sm:gap-4 sm:pb-6 lg:flex-row lg:items-end">
-    <div class="max-w-2xl">
-      <div class="inline-flex items-center gap-2 text-[11px] font-medium tracking-wider text-sage uppercase sm:text-xs">
+    <div class="min-w-0 flex-1">
+      <div class="inline-flex items-center gap-2 text-xs font-medium tracking-wider text-sage uppercase">
         <span class="h-1.5 w-1.5 rounded-full bg-sage"></span>
         <span>{d.eyebrow}</span>
       </div>
       <div class="mt-1.5 flex items-start gap-2 sm:mt-2 sm:gap-2.5">
         <p
           data-anchor-text
-          class="font-editorial text-lg leading-snug text-ink sm:text-2xl"
+          class="text-balance font-editorial text-lg leading-snug text-ink transition-opacity duration-200 sm:text-2xl"
         >
           “{initialAnchor}”
         </p>
@@ -42,9 +42,19 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           data-anchor-next
           title={d.nextAnchor}
           aria-label={d.nextAnchor}
-          class="mt-0.5 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-hairline bg-alabaster text-slate transition-colors hover:border-sage/40 hover:text-ink sm:mt-1"
+          class="-mt-0.5 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-hairline bg-alabaster text-slate transition-all duration-300 hover:border-sage/40 hover:text-ink active:scale-95"
         >
-          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg
+            data-anchor-icon
+            class="h-3.5 w-3.5 transition-transform duration-300"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
             <path d="M3 3v5h5" />
             <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
@@ -55,9 +65,9 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     </div>
 
     {/* Mood Dots + Zen Mode + Today's Quiet Stats */}
-    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+    <div class="flex shrink-0 flex-wrap items-center gap-2 sm:gap-2.5 lg:flex-nowrap">
       <div
-        class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-alabaster/90 px-3 py-1.5 text-[11px] text-slate sm:text-xs"
+        class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-alabaster/90 px-3 py-1.5 text-xs text-slate"
         data-daily-stats
       >
         <span class="h-1.5 w-1.5 rounded-full bg-sage/75"></span>
@@ -65,7 +75,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       </div>
 
       <div
-        class="inline-flex items-center gap-2 rounded-full border border-hairline bg-alabaster/90 px-2.5 py-1.5"
+        class="inline-flex items-center gap-0.5 rounded-full border border-hairline bg-alabaster/90 px-1.5 py-0.5"
         role="group"
         aria-label={d.moodLabel}
       >
@@ -74,27 +84,43 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           data-mood-btn="linen"
           title={d.moods.linen}
           aria-label={d.moods.linen}
-          class="h-4 w-4 cursor-pointer rounded-full border border-sage bg-[#F7F5F0] ring-2 ring-sage/30 transition-transform hover:scale-110"
-        ></button>
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105"
+        >
+          <span
+            data-mood-dot
+            class="h-4 w-4 rounded-full border border-sage bg-[#F7F5F0] ring-2 ring-sage/30"
+          ></span>
+        </button>
         <button
           type="button"
           data-mood-btn="mist"
           title={d.moods.mist}
           aria-label={d.moods.mist}
-          class="h-4 w-4 cursor-pointer rounded-full border border-hairline bg-[#DCE5DD] transition-transform hover:scale-110"
-        ></button>
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105"
+        >
+          <span
+            data-mood-dot
+            class="h-4 w-4 rounded-full border border-hairline bg-[#DCE5DD]"
+          ></span>
+        </button>
         <button
           type="button"
           data-mood-btn="dusk"
           title={d.moods.dusk}
           aria-label={d.moods.dusk}
-          class="h-4 w-4 cursor-pointer rounded-full border border-hairline bg-[#EADBC8] transition-transform hover:scale-110"
-        ></button>
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-105"
+        >
+          <span
+            data-mood-dot
+            class="h-4 w-4 rounded-full border border-hairline bg-[#EADBC8]"
+          ></span>
+        </button>
       </div>
 
       <button
         type="button"
         data-zen-toggle
+        aria-pressed="false"
         class="hidden cursor-pointer rounded-full border border-hairline bg-alabaster/90 px-3.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40 hover:text-ink sm:inline-flex"
       >
         {d.zenOff}
@@ -103,13 +129,13 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
   </div>
 
   {/* Main Interactive Workbench Grid */}
-  <div class="calm-reveal-delay-1 mt-5 grid gap-4 sm:mt-7 sm:gap-6 lg:grid-cols-12">
-    {/* LEFT COLUMN: Unhurried Focus Timer (5 cols) */}
-    <div class="editorial-card flex flex-col justify-between rounded-3xl p-5 sm:rounded-[2rem] sm:p-8 lg:col-span-5">
+  <div class="calm-reveal-delay-1 mt-5 grid items-start gap-4 sm:mt-7 sm:gap-6 lg:grid-cols-12">
+    {/* LEFT COLUMN: Unhurried Focus Timer (5 cols, sticky & compact above fold) */}
+    <div class="editorial-card rounded-3xl p-5 sm:rounded-[2rem] sm:p-8 lg:sticky lg:top-6 lg:col-span-5">
       <div>
         <div class="flex items-center justify-between gap-2">
           <div>
-            <p class="text-[11px] font-semibold tracking-wider text-sage uppercase">
+            <p class="text-xs font-semibold tracking-wider text-sage uppercase">
               {d.timer.eyebrow}
             </p>
             <h1 class="mt-0.5 font-editorial text-xl font-medium text-ink sm:text-2xl">
@@ -118,7 +144,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           </div>
           <span
             data-timer-status
-            class="rounded-full bg-parchment px-2.5 py-1 text-[11px] font-medium text-slate"
+            class="rounded-full bg-parchment px-2.5 py-1 text-xs font-medium text-slate"
           >
             {d.timer.statusReady}
           </span>
@@ -132,7 +158,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
               data-focus-mode={mode.id}
               data-focus-minutes={mode.minutes}
               class:list={[
-                'cursor-pointer rounded-full border px-1.5 py-2 text-[11px] whitespace-nowrap font-medium transition-colors sm:px-2 sm:py-1.5 sm:text-xs',
+                'cursor-pointer rounded-full border px-1.5 py-2 text-xs whitespace-nowrap font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-2 sm:py-1.5',
                 mode.id === 'focus'
                   ? 'border-sage bg-sage-soft text-sage-deep'
                   : 'border-hairline bg-linen/60 text-slate hover:border-sage/40',
@@ -144,7 +170,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
         </div>
 
         {/* Circular SVG Focus Ring */}
-        <div class="relative mx-auto my-5 flex h-44 w-44 items-center justify-center sm:my-7 sm:h-56 sm:w-56">
+        <div class="relative mx-auto my-5 flex h-44 w-44 items-center justify-center sm:my-6 sm:h-52 sm:w-52">
           <svg viewBox="0 0 220 220" class="h-full w-full -rotate-90" aria-hidden="true">
             <circle
               cx="110"
@@ -198,7 +224,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
             maxlength="80"
             data-intention-input
             placeholder={d.timer.intentionPlaceholder}
-            class="w-full rounded-2xl border border-hairline bg-linen/70 px-4 py-2.5 text-base text-ink placeholder:text-mist focus:border-sage focus:bg-white focus:outline-none sm:text-sm"
+            class="w-full rounded-2xl border border-hairline bg-linen/70 px-4 py-2.5 text-base text-ink placeholder:text-mist focus:border-sage focus:bg-white sm:text-sm"
           />
         </div>
       </div>
@@ -257,11 +283,11 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
 
     {/* RIGHT COLUMN: 6-Track Ambient Mixer + Worry Shredder (7 cols) */}
     <div class="flex flex-col gap-4 sm:gap-6 lg:col-span-7">
-      {/* 6-Track Ambient Sound Mixer */}
-      <div class="editorial-card rounded-3xl p-5 sm:rounded-[2rem] sm:p-8">
+      {/* 8-Track Ambient Sound Mixer */}
+      <div data-mixer-panel data-mixer-muted="false" class="editorial-card rounded-3xl p-5 sm:rounded-[2rem] sm:p-8">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div>
-            <p class="text-[11px] font-semibold tracking-wider text-sage uppercase">
+            <p class="text-xs font-semibold tracking-wider text-sage uppercase">
               {d.mixer.eyebrow}
             </p>
             <h2 class="mt-0.5 font-editorial text-xl font-medium text-ink sm:text-2xl">
@@ -272,9 +298,9 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           <div class="flex items-center gap-1.5 sm:gap-2">
             <span
               data-mixer-live
-              class="hidden items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-1 text-[11px] font-medium text-sage-deep"
+              class="hidden items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-1 text-xs font-medium text-sage-deep"
             >
-              <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-sage"></span>
+              <span class="h-1.5 w-1.5 rounded-full bg-sage"></span>
               <span>{d.mixer.statusPlaying}</span>
             </span>
             <button
@@ -309,28 +335,31 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           {d.mixer.sharedBanner}
         </p>
 
-        {/* Curated One-Click Scene Presets */}
-        <div class="mt-3.5 grid grid-cols-2 gap-1.5 sm:mt-4 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
-          <span class="col-span-2 text-[11px] font-medium text-mist sm:mr-1 sm:col-span-1">
+        {/* Curated One-Click Scene Presets (2x3 mobile, 3x2 desktop — zero orphan) */}
+        <div class="mt-4">
+          <p class="text-xs font-medium text-mist">
             {d.mixer.presetsLabel}
-          </span>
-          {SOUND_PRESETS.map((preset) => (
-            <button
-              type="button"
-              data-preset-id={preset.id}
-              class="cursor-pointer rounded-full border border-hairline bg-linen/75 px-3 py-1.5 text-center text-xs font-medium text-slate transition-all hover:border-sage/45 hover:bg-sage-soft/60 hover:text-sage-deep sm:py-1"
-            >
-              {t(preset.label, lang)}
-            </button>
-          ))}
+          </p>
+          <div class="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2">
+            {SOUND_PRESETS.map((preset) => (
+              <button
+                type="button"
+                data-preset-id={preset.id}
+                class="cursor-pointer rounded-full border border-hairline bg-linen/75 px-3 py-1.5 text-center text-xs font-medium text-slate transition-all hover:border-sage/45 hover:bg-sage-soft/60 hover:text-sage-deep"
+              >
+                {t(preset.label, lang)}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* 8 Synthesized Channels (2x4 tactile soundpad on mobile, 4x2 on desktop) */}
-        <div class="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3 lg:grid-cols-4">
+        {/* 8 Synthesized Channels (spacious 2x4 recessed tiles — full titles & wide sliders on all viewports) */}
+        <div class="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3">
           {SOUND_TRACKS.map((track) => (
             <div
               data-track-card={track.id}
-              class="rounded-2xl border border-hairline bg-linen/55 p-3 transition-all duration-200 hover:border-sage/35 sm:p-3.5"
+              data-active="false"
+              class="rounded-2xl bg-linen/80 p-3 transition-all duration-200 hover:bg-parchment/55 sm:p-3.5"
             >
               <div class="flex items-center justify-between gap-1.5 sm:gap-2">
                 <button
@@ -400,7 +429,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           ))}
         </div>
 
-        <p class="mt-4 text-[11px] text-mist">
+        <p class="mt-4 text-xs leading-relaxed text-mist">
           {d.mixer.footnote}
         </p>
       </div>
@@ -416,14 +445,14 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
         <div class="relative z-0">
           <div class="flex flex-wrap items-baseline justify-between gap-1.5">
             <div>
-              <p class="text-[11px] font-semibold tracking-wider text-clay uppercase">
+              <p class="text-xs font-semibold tracking-wider text-clay-deep uppercase">
                 {d.shredder.eyebrow}
               </p>
               <h2 class="mt-0.5 font-editorial text-xl font-medium text-ink sm:text-2xl">
                 {d.shredder.title}
               </h2>
             </div>
-            <span class="text-[11px] text-mist">{d.shredder.privacy}</span>
+            <span class="text-xs text-mist">{d.shredder.privacy}</span>
           </div>
 
           <div class="mt-3.5 sm:mt-4">
@@ -432,11 +461,11 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
             </label>
             <textarea
               id={`worry-input-${lang}`}
-              rows="2"
+              rows="3"
               maxlength="240"
               data-worry-input
               placeholder={d.shredder.placeholder}
-              class="w-full resize-none rounded-2xl border border-hairline bg-linen/70 px-4 py-3 text-base leading-relaxed text-ink placeholder:text-mist transition-opacity duration-500 focus:border-sage focus:bg-white focus:outline-none sm:text-sm"
+              class="w-full resize-none rounded-2xl border border-hairline bg-linen/70 px-4 py-3 text-base leading-relaxed text-ink placeholder:text-mist transition-opacity duration-500 focus:border-sage focus:bg-white sm:text-sm"
             ></textarea>
           </div>
 
@@ -561,14 +590,22 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     // ------------------------------------------------------------------
     const anchorTextEl = desk.querySelector<HTMLElement>('[data-anchor-text]');
     const anchorNextBtn = desk.querySelector<HTMLButtonElement>('[data-anchor-next]');
+    const anchorIcon = desk.querySelector<SVGElement>('[data-anchor-icon]');
     let anchorIdx = new Date().getDate() % DAILY_ANCHORS.length;
+    let anchorSpin = 0;
     if (anchorTextEl) {
       anchorTextEl.textContent = `“${t(DAILY_ANCHORS[anchorIdx], lang)}”`;
     }
     anchorNextBtn?.addEventListener('click', () => {
       anchorIdx = (anchorIdx + 1) % DAILY_ANCHORS.length;
+      anchorSpin += 180;
+      if (anchorIcon) anchorIcon.style.transform = `rotate(${anchorSpin}deg)`;
       if (anchorTextEl) {
-        anchorTextEl.textContent = `“${t(DAILY_ANCHORS[anchorIdx], lang)}”`;
+        anchorTextEl.style.opacity = '0.25';
+        window.setTimeout(() => {
+          anchorTextEl.textContent = `“${t(DAILY_ANCHORS[anchorIdx], lang)}”`;
+          anchorTextEl.style.opacity = '1';
+        }, 140);
       }
     });
 
@@ -586,9 +623,14 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       }
       moodBtns.forEach((btn) => {
         const active = btn.dataset.moodBtn === mood;
-        btn.classList.toggle('ring-2', active);
-        btn.classList.toggle('ring-sage/30', active);
-        btn.classList.toggle('border-sage', active);
+        const dot = btn.querySelector<HTMLElement>('[data-mood-dot]');
+        btn.setAttribute('aria-pressed', String(active));
+        if (dot) {
+          dot.classList.toggle('ring-2', active);
+          dot.classList.toggle('ring-sage/30', active);
+          dot.classList.toggle('border-sage', active);
+          dot.classList.toggle('border-hairline', !active);
+        }
       });
       try {
         localStorage.setItem('humancalm_mood', mood);
@@ -612,23 +654,29 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
 
     const zenBtn = desk.querySelector<HTMLButtonElement>('[data-zen-toggle]');
     let zenOn = false;
-    zenBtn?.addEventListener('click', () => {
-      zenOn = !zenOn;
+    function setZenMode(next: boolean) {
+      zenOn = next;
       document.documentElement.dataset.zen = zenOn ? 'true' : 'false';
       if (zenBtn) {
         zenBtn.textContent = zenOn ? copy.zenOn : copy.zenOff;
+        zenBtn.setAttribute('aria-pressed', String(zenOn));
         zenBtn.classList.toggle('border-sage', zenOn);
         zenBtn.classList.toggle('bg-sage-soft', zenOn);
         zenBtn.classList.toggle('text-sage-deep', zenOn);
       }
+    }
+    zenBtn?.addEventListener('click', () => setZenMode(!zenOn));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && zenOn) setZenMode(false);
     });
 
     // ------------------------------------------------------------------
-    // 3. 6-Track Real-Time Ambient Sound Mixer
+    // 3. 8-Track Real-Time Ambient Sound Mixer
     // ------------------------------------------------------------------
     const mixer = new CalmSoundMixer();
     const MIX_STORAGE_KEY = 'humancalm_saved_mix';
 
+    const mixerPanel = desk.querySelector<HTMLElement>('[data-mixer-panel]');
     const sliders = desk.querySelectorAll<HTMLInputElement>('[data-track-slider]');
     const toggleBtns = desk.querySelectorAll<HTMLButtonElement>('[data-track-toggle]');
     const presetBtns = desk.querySelectorAll<HTMLButtonElement>('[data-preset-id]');
@@ -680,6 +728,10 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       const anyActive = Object.values(vols).some((v) => v > 0);
       const isPlaying = anyActive && !mixer.isMuted();
 
+      if (mixerPanel) {
+        mixerPanel.dataset.mixerMuted = String(anyActive && mixer.isMuted());
+      }
+
       if (liveBadge) {
         liveBadge.classList.toggle('inline-flex', isPlaying);
         liveBadge.classList.toggle('hidden', !isPlaying);
@@ -724,17 +776,20 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       const card = desk?.querySelector<HTMLElement>(`[data-track-card="${id}"]`);
       const icon = desk?.querySelector<HTMLElement>(`[data-track-icon="${id}"]`);
 
-      if (slider) slider.value = String(value);
+      if (slider) {
+        slider.value = String(value);
+        slider.style.setProperty('--fill', `${value}%`);
+      }
       if (valEl) {
         valEl.textContent = `${value}%`;
         valEl.classList.toggle('text-sage-deep', value > 0);
         valEl.classList.toggle('text-mist', value === 0);
       }
       if (card) {
-        card.classList.toggle('border-sage/45', value > 0);
-        card.classList.toggle('bg-sage-soft/45', value > 0);
-        card.classList.toggle('border-hairline', value === 0);
-        card.classList.toggle('bg-linen/55', value === 0);
+        card.dataset.active = value > 0 ? 'true' : 'false';
+        card.classList.toggle('bg-sage-soft/75', value > 0);
+        card.classList.toggle('bg-linen/80', value === 0);
+        card.classList.toggle('hover:bg-parchment/55', value === 0);
       }
       if (icon) {
         icon.classList.toggle('bg-sage', value > 0);
@@ -860,6 +915,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       sharedBanner?.classList.add('hidden');
       mixer.stopAll();
       syncAllTracksUI(mixer.getVolumes());
+      persistMix(mixer.getVolumes());
       presetBtns.forEach((b) => {
         b.classList.remove('border-sage', 'bg-sage-soft', 'text-sage-deep');
       });
@@ -918,6 +974,10 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
         timerResetBtn.classList.toggle('hidden', state !== 'paused');
         timerResetBtn.classList.toggle('inline-flex', state === 'paused');
       }
+      // Prevent accidental mid-session timer wipe by locking duration pills while running
+      modeBtns.forEach((btn) => {
+        btn.disabled = state === 'running';
+      });
     }
 
     const CIRCUMFERENCE = 2 * Math.PI * 96; // 603.186
@@ -1066,13 +1126,29 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     const shredCanvas = desk.querySelector<HTMLCanvasElement>('[data-shred-canvas]');
     let whisperIdx = 0;
 
+    function syncShredButtonState() {
+      if (!shredBtn || !worryInput) return;
+      const hasText = worryInput.value.trim().length > 0;
+      shredBtn.classList.toggle('opacity-60', !hasText);
+    }
+
+    worryInput?.addEventListener('input', syncShredButtonState);
+    worryInput?.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        shredBtn?.click();
+      }
+    });
+
     worryChips.forEach((chip) => {
       chip.addEventListener('click', () => {
         if (!worryInput) return;
         worryInput.value = chip.dataset.worryChip || '';
+        syncShredButtonState();
         worryInput.focus();
       });
     });
+    syncShredButtonState();
 
     function runDissolveParticles() {
       if (!shredCanvas) return;
@@ -1142,6 +1218,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       window.setTimeout(() => {
         worryInput.value = '';
         worryInput.style.opacity = '1';
+        syncShredButtonState();
 
         dailyStats.worries += 1;
         saveStats(dailyStats);

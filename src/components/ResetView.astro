@@ -25,9 +25,9 @@ const homeHref = getRoutePath(lang, 'home');
 >
   {/* Active / Ready Stage */}
   <div class="w-full text-center" data-reset-stage>
-    {/* Top 3-Mode Practice Switcher */}
+    {/* Top 3-Mode Practice Switcher (quiet editorial underline tabs — visually distinct from primary pill nav) */}
     <div
-      class="calm-reveal mx-auto grid max-w-md grid-cols-3 gap-1 rounded-2xl border border-hairline bg-parchment/80 p-1"
+      class="calm-reveal mx-auto grid max-w-md grid-cols-3 border-b border-hairline/80"
       role="tablist"
       aria-label={r.eyebrow}
     >
@@ -36,41 +36,44 @@ const homeHref = getRoutePath(lang, 'home');
         role="tab"
         aria-selected="true"
         data-practice-tab="breath"
-        class="cursor-pointer rounded-xl bg-alabaster px-2 py-2 text-xs font-semibold whitespace-nowrap text-sage-deep shadow-[0_1px_2px_rgba(30,36,33,0.06)] transition-all"
+        class="relative cursor-pointer px-2 py-2.5 text-xs font-semibold whitespace-nowrap text-sage-deep transition-colors sm:text-sm"
       >
-        {r.modes.breath}
+        <span>{r.modes.breath}</span>
+        <span data-tab-bar class="absolute inset-x-4 bottom-0 h-[2px] rounded-full bg-sage transition-opacity duration-200"></span>
       </button>
       <button
         type="button"
         role="tab"
         aria-selected="false"
         data-practice-tab="space"
-        class="cursor-pointer rounded-xl px-2 py-2 text-xs font-medium whitespace-nowrap text-slate transition-all hover:text-ink"
+        class="relative cursor-pointer px-2 py-2.5 text-xs font-medium whitespace-nowrap text-slate transition-colors hover:text-ink sm:text-sm"
       >
-        {r.modes.space}
+        <span>{r.modes.space}</span>
+        <span data-tab-bar class="absolute inset-x-4 bottom-0 h-[2px] rounded-full bg-sage opacity-0 transition-opacity duration-200"></span>
       </button>
       <button
         type="button"
         role="tab"
         aria-selected="false"
         data-practice-tab="scan"
-        class="cursor-pointer rounded-xl px-2 py-2 text-xs font-medium whitespace-nowrap text-slate transition-all hover:text-ink"
+        class="relative cursor-pointer px-2 py-2.5 text-xs font-medium whitespace-nowrap text-slate transition-colors hover:text-ink sm:text-sm"
       >
-        {r.modes.scan}
+        <span>{r.modes.scan}</span>
+        <span data-tab-bar class="absolute inset-x-4 bottom-0 h-[2px] rounded-full bg-sage opacity-0 transition-opacity duration-200"></span>
       </button>
     </div>
 
     {/* Mode Header */}
-    <header class="calm-reveal mx-auto mt-5 max-w-xl" data-reset-intro>
+    <header class="calm-reveal mx-auto mt-4 max-w-xl sm:mt-5" data-reset-intro>
       <h1
         data-mode-title
-        class="font-editorial text-2xl font-medium text-ink sm:text-4xl"
+        class="text-balance font-editorial text-2xl font-medium text-ink sm:text-4xl"
       >
         {r.title}
       </h1>
       <p
         data-mode-subtitle
-        class="mt-1.5 text-xs leading-relaxed text-slate sm:mt-2 sm:text-base"
+        class="mt-1.5 text-balance text-xs leading-relaxed text-slate sm:mt-2 sm:text-base"
       >
         {r.subtitle}
       </p>
@@ -98,12 +101,12 @@ const homeHref = getRoutePath(lang, 'home');
     >
       <div
         data-ring-outer
-        class="pointer-events-none absolute inset-0 rounded-full border border-sage/20 bg-sage/[0.06] will-change-transform"
+        class="ambient-orb pointer-events-none absolute inset-0 rounded-full border border-sage/20 bg-sage/[0.06] will-change-transform"
         style="transform: scale(0.72);"
       ></div>
       <div
         data-ring-mid
-        class="pointer-events-none absolute inset-5 rounded-full border border-sage/30 bg-sage/[0.11] will-change-transform sm:inset-6"
+        class="ambient-orb pointer-events-none absolute inset-5 rounded-full border border-sage/30 bg-sage/[0.11] will-change-transform sm:inset-6"
         style="transform: scale(0.74);"
       ></div>
       <div
@@ -119,11 +122,11 @@ const homeHref = getRoutePath(lang, 'home');
         </span>
         <span
           data-phase-count
-          class="mt-1 min-h-[1.5rem] text-xl font-light tabular-nums text-sage-deep sm:mt-1.5 sm:min-h-[1.75rem] sm:text-2xl"
+          class="mt-1 hidden text-xl font-light tabular-nums text-sage-deep sm:mt-1.5 sm:text-2xl"
         ></span>
         <span
           data-session-meta
-          class="mt-0.5 text-[11px] tracking-wide text-mist tabular-nums sm:mt-1"
+          class="mt-1 text-xs tracking-wide text-mist tabular-nums"
         ></span>
       </div>
     </div>
@@ -292,15 +295,45 @@ const homeHref = getRoutePath(lang, 'home');
       </div>
     </div>
 
-    {/* Unified Mode-Aware Settings Card */}
+    {/* Unified Mode-Aware Settings Card (collapsed to a sleek 1-line summary on mobile so 100dvh never clips) */}
     <div
       data-settings-card
-      class="editorial-card mx-auto mt-4 max-w-2xl rounded-3xl p-4 transition-opacity duration-500 sm:mt-6 sm:p-6"
+      class="editorial-card mx-auto mt-3 max-w-2xl rounded-3xl px-4 py-3 transition-opacity duration-500 sm:mt-6 sm:p-6"
     >
+      {/* Mobile Compact Summary Toggle */}
+      <button
+        type="button"
+        data-mobile-settings-toggle
+        aria-expanded="false"
+        class="flex w-full cursor-pointer items-center justify-between gap-2 text-left sm:hidden"
+      >
+        <span
+          data-settings-summary
+          class="truncate text-xs font-medium text-slate"
+        ></span>
+        <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-parchment/80 px-2.5 py-1 text-xs font-medium text-sage-deep">
+          <span data-mobile-toggle-label>{r.settingsAdjust}</span>
+          <svg
+            data-mobile-toggle-chevron
+            class="h-3 w-3 transition-transform duration-200"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </span>
+      </button>
+
+      <div data-settings-body class="mt-3.5 hidden border-t border-hairline/70 pt-3.5 sm:mt-0 sm:block sm:border-t-0 sm:pt-0">
       <div class="grid grid-cols-2 gap-4 text-left sm:gap-6">
         {/* Column 1: Duration (Breath: 90s/3m | Space: 3m fixed | Scan: 3m/5m) */}
         <div>
-          <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
+          <p class="text-xs font-medium tracking-wider text-mist uppercase">
             {r.durationLabel}
           </p>
 
@@ -309,22 +342,22 @@ const homeHref = getRoutePath(lang, 'home');
             <button
               type="button"
               data-duration="90"
-              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-3 sm:text-xs"
+              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-2 py-1.5 text-xs font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-3"
             >
               {r.durations.short}
             </button>
             <button
               type="button"
               data-duration="180"
-              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-3 sm:text-xs"
+              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-xs font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-3"
             >
               {r.durations.long}
             </button>
           </div>
 
-          {/* 3-Min Space Duration */}
-          <div data-opt-space-dur class="mt-2 hidden sm:mt-2.5">
-            <span class="inline-flex w-full items-center justify-center rounded-full border border-sage/40 bg-sage-soft/70 px-3 py-1.5 text-[11px] font-medium text-sage-deep sm:text-xs">
+          {/* 3-Min Space Duration (quiet non-interactive label — honest affordance) */}
+          <div data-opt-space-dur class="mt-2.5 hidden sm:mt-3">
+            <span class="block py-1 text-xs font-medium text-slate">
               {r.spaceDurationPill}
             </span>
           </div>
@@ -497,11 +530,12 @@ const homeHref = getRoutePath(lang, 'home');
 
       <p
         data-voice-fallback
-        class="mt-3 hidden border-t border-hairline/70 pt-2.5 text-center text-[11px] leading-relaxed text-mist"
+        class="mt-3 hidden border-t border-hairline/70 pt-2.5 text-center text-xs leading-relaxed text-mist"
         role="status"
       >
         {r.voiceFallbackHint}
       </p>
+      </div>
     </div>
   </div>
 
@@ -557,7 +591,14 @@ const homeHref = getRoutePath(lang, 'home');
       </a>
     </div>
 
-    <div class="mt-5">
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-4">
+      <button
+        type="button"
+        data-done-mute-ambient
+        class="hidden cursor-pointer rounded-full border border-hairline bg-linen/80 px-3.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40 hover:text-ink"
+      >
+        {r.muteAmbientBtn}
+      </button>
       <a href={homeHref} class="text-xs text-mist transition-colors hover:text-ink">
         ← {r.homeBtn}
       </a>
@@ -637,6 +678,12 @@ const homeHref = getRoutePath(lang, 'home');
     const iconPause = root.querySelector<SVGElement>('[data-icon-pause]');
     const stopBtn = root.querySelector<HTMLButtonElement>('[data-stop-btn]');
     const settingsCard = root.querySelector<HTMLElement>('[data-settings-card]');
+    const mobileSettingsToggle = root.querySelector<HTMLButtonElement>('[data-mobile-settings-toggle]');
+    const mobileToggleLabel = root.querySelector<HTMLElement>('[data-mobile-toggle-label]');
+    const mobileToggleChevron = root.querySelector<SVGElement>('[data-mobile-toggle-chevron]');
+    const settingsSummaryEl = root.querySelector<HTMLElement>('[data-settings-summary]');
+    const settingsBodyEl = root.querySelector<HTMLElement>('[data-settings-body]');
+    const doneMuteAmbientBtn = root.querySelector<HTMLButtonElement>('[data-done-mute-ambient]');
     const againBtn = root.querySelector<HTMLButtonElement>('[data-again-btn]');
 
     const durationBtns = root.querySelectorAll<HTMLButtonElement>('[data-duration]');
@@ -847,29 +894,85 @@ const homeHref = getRoutePath(lang, 'home');
       });
     }
 
+    let mobileSettingsOpen = false;
+    function syncSettingsSummary() {
+      if (!settingsSummaryEl) return;
+      const durText =
+        mode === 'breath'
+          ? breathDurationSec === 90
+            ? copy.durations.short
+            : copy.durations.long
+          : mode === 'space'
+            ? copy.durations.long
+            : scanDurationSec === 180
+              ? copy.durations.long
+              : copy.durations.deep;
+
+      const col2Text =
+        mode === 'breath'
+          ? rhythmKey === 'deep'
+            ? copy.rhythms.deep
+            : copy.rhythms.gentle
+          : guidanceMode === 'voice'
+            ? copy.guideVoice
+            : guidanceMode === 'chime'
+              ? copy.guideChime
+              : copy.guideOff;
+
+      const soundKey = audio.getMode();
+      const soundText = copy.sounds[soundKey] ?? copy.sounds.off;
+      settingsSummaryEl.textContent = `${durText} · ${col2Text} · ${soundText}`;
+    }
+
+    mobileSettingsToggle?.addEventListener('click', () => {
+      mobileSettingsOpen = !mobileSettingsOpen;
+      mobileSettingsToggle.setAttribute('aria-expanded', String(mobileSettingsOpen));
+      settingsBodyEl?.classList.toggle('hidden', !mobileSettingsOpen);
+      if (mobileToggleLabel) {
+        mobileToggleLabel.textContent = mobileSettingsOpen
+          ? copy.settingsClose
+          : copy.settingsAdjust;
+      }
+      if (mobileToggleChevron) {
+        mobileToggleChevron.style.transform = mobileSettingsOpen ? 'rotate(180deg)' : '';
+      }
+    });
+
     function resetVisualsToIdle() {
       lastStageIdx = -1;
       lastVoiceCueKey = '';
       const dur = getActiveDurationSec();
+      outerRing?.classList.add('ambient-orb');
+      midRing?.classList.add('ambient-orb');
       applyVisualScale(mode === 'space' ? 0.96 : 0.72);
 
       if (phaseLabel) phaseLabel.textContent = copy.phases.ready;
-      if (phaseCount) phaseCount.textContent = '';
+      if (phaseCount) {
+        phaseCount.textContent = '';
+        phaseCount.classList.add('hidden');
+      }
       if (sessionMeta) sessionMeta.textContent = formatTime(dur);
 
       if (mode === 'space') {
         if (spacePromptEl) {
           spacePromptEl.textContent = t(BREATHING_SPACE_STEPS[0].subtitle, lang);
         }
-        spacePills.forEach((pill) => {
-          pill.classList.remove('border-sage', 'bg-sage-soft', 'text-sage-deep', 'text-slate');
-          pill.classList.add('border-hairline', 'bg-alabaster/80', 'text-mist');
+        spacePills.forEach((pill, i) => {
+          const isFirst = i === 0;
+          pill.classList.toggle('border-sage/45', isFirst);
+          pill.classList.toggle('bg-sage-soft/65', isFirst);
+          pill.classList.toggle('text-sage-deep', isFirst);
+          pill.classList.toggle('border-hairline', !isFirst);
+          pill.classList.toggle('bg-alabaster/80', !isFirst);
+          pill.classList.toggle('text-mist', !isFirst);
+          pill.classList.remove('border-sage', 'bg-sage-soft', 'text-slate');
         });
       }
 
       if (mode === 'scan') {
         renderScanZone(0, dur);
       }
+      syncSettingsSummary();
     }
 
     function switchMode(nextMode: PracticeMode) {
@@ -880,16 +983,16 @@ const homeHref = getRoutePath(lang, 'home');
       }
       mode = nextMode;
 
-      // Update tabs
+      // Update underline tabs
       tabBtns.forEach((btn) => {
         const active = btn.dataset.practiceTab === mode;
+        const bar = btn.querySelector<HTMLElement>('[data-tab-bar]');
         btn.setAttribute('aria-selected', String(active));
-        btn.classList.toggle('bg-alabaster', active);
         btn.classList.toggle('font-semibold', active);
         btn.classList.toggle('text-sage-deep', active);
-        btn.classList.toggle('shadow-[0_1px_2px_rgba(30,36,33,0.06)]', active);
         btn.classList.toggle('font-medium', !active);
         btn.classList.toggle('text-slate', !active);
+        bar?.classList.toggle('opacity-0', !active);
       });
 
       // Update Mode Copy
@@ -996,8 +1099,7 @@ const homeHref = getRoutePath(lang, 'home');
           audio.playGentleChime(true);
         }
       }
-      audio.stop();
-      setPillStates(soundBtns, 'data-sound', 'off');
+      // Keep ambient soundscape lingering gently on completion (Peak-End calm) & across tab switches
       syncPlaybackButtons();
 
       if (completed) {
@@ -1017,12 +1119,20 @@ const homeHref = getRoutePath(lang, 'home');
                 ? copy.scanDoneBody
                 : copy.doneBody;
         }
+        doneMuteAmbientBtn?.classList.toggle('hidden', audio.getMode() === 'off');
         resetStage?.classList.add('hidden');
         doneStage?.classList.remove('hidden');
       } else {
         resetVisualsToIdle();
       }
     }
+
+    doneMuteAmbientBtn?.addEventListener('click', () => {
+      audio.setMode('off');
+      setPillStates(soundBtns, 'data-sound', 'off');
+      syncSettingsSummary();
+      doneMuteAmbientBtn.classList.add('hidden');
+    });
 
     function triggerVoiceCue(clipId: string, afterChime: boolean) {
       if (guidanceMode !== 'voice') return;
@@ -1162,6 +1272,9 @@ const homeHref = getRoutePath(lang, 'home');
       audio.stopVoice();
       doneStage?.classList.add('hidden');
       resetStage?.classList.remove('hidden');
+      outerRing?.classList.remove('ambient-orb');
+      midRing?.classList.remove('ambient-orb');
+      phaseCount?.classList.remove('hidden');
 
       accumulatedMs = 0;
       sessionStartEpoch = Date.now();
@@ -1237,6 +1350,7 @@ const homeHref = getRoutePath(lang, 'home');
         if (!running && mode === 'breath' && sessionMeta) {
           sessionMeta.textContent = formatTime(breathDurationSec);
         }
+        syncSettingsSummary();
       });
     });
 
@@ -1248,6 +1362,7 @@ const homeHref = getRoutePath(lang, 'home');
         if (!running && mode === 'scan') {
           renderScanZone(0, scanDurationSec);
         }
+        syncSettingsSummary();
       });
     });
 
@@ -1256,6 +1371,7 @@ const homeHref = getRoutePath(lang, 'home');
         const key = (btn.dataset.rhythm === 'gentle' ? 'gentle' : 'deep') as RhythmKey;
         rhythmKey = key;
         setPillStates(rhythmBtns, 'data-rhythm', key);
+        syncSettingsSummary();
       });
     });
 
@@ -1265,7 +1381,7 @@ const homeHref = getRoutePath(lang, 'home');
         if (next !== 'voice' && next !== 'chime' && next !== 'off') return;
         guidanceMode = next;
         setPillStates(guideBtns, 'data-guide', guidanceMode);
-    setPillStates(voiceBtns, 'data-voice-id', selectedVoiceId);
+        setPillStates(voiceBtns, 'data-voice-id', selectedVoiceId);
         try {
           localStorage.setItem(GUIDE_STORAGE_KEY, guidanceMode);
         } catch {
@@ -1278,6 +1394,7 @@ const homeHref = getRoutePath(lang, 'home');
           updateVoiceFallbackNotice();
           void probeVoiceForCurrentMode();
         }
+        syncSettingsSummary();
       });
     });
 
@@ -1309,6 +1426,7 @@ const homeHref = getRoutePath(lang, 'home');
         const sMode = (btn.dataset.sound || 'off') as SoundMode;
         setPillStates(soundBtns, 'data-sound', sMode);
         audio.setMode(sMode);
+        syncSettingsSummary();
       });
     });
 
