@@ -5,10 +5,36 @@ export type PracticeMode = 'breath' | 'space' | 'scan';
 
 export type GuidanceMode = 'voice' | 'chime' | 'off';
 
-const VOICE_PACK_VERSION = '3';
+export interface VoiceOption {
+  id: string;
+  label: string;
+  hint: string;
+}
 
-export function getVoiceClipUrl(lang: Lang, clipId: string): string {
-  return `/audio/voice/${lang}/${clipId}.mp3?v=${VOICE_PACK_VERSION}`;
+export const VOICE_OPTIONS: Record<Lang, VoiceOption[]> = {
+  zh: [
+    { id: 'custom', label: '温润自然', hint: '柔和松弛' },
+    { id: 'vivian', label: '睡前轻语', hint: '极柔软糯' },
+  ],
+  en: [
+    { id: 'nicole', label: 'Nicole', hint: 'Whisper soft' },
+    { id: 'heart', label: 'Heart', hint: 'Warm & gentle' },
+  ],
+};
+
+export function getDefaultVoiceId(lang: Lang): string {
+  return VOICE_OPTIONS[lang][0].id;
+}
+
+const VOICE_PACK_VERSION = '4';
+
+export function getVoiceClipUrl(
+  lang: Lang,
+  clipId: string,
+  voiceId?: string
+): string {
+  const safeVoice = voiceId || getDefaultVoiceId(lang);
+  return `/audio/voice/${lang}/${safeVoice}/${clipId}.mp3?v=${VOICE_PACK_VERSION}`;
 }
 
 export function getSpacePromptClipId(stepIdx: number, promptIdx: number): string {
@@ -20,7 +46,11 @@ export function getScanZoneClipId(zoneIdx: number): string {
   return zone ? `scan-${zone.id}` : 'scan-head';
 }
 
-export function getVoiceClipUrlsForMode(lang: Lang, mode: PracticeMode): string[] {
+export function getVoiceClipUrlsForMode(
+  lang: Lang,
+  mode: PracticeMode,
+  voiceId?: string
+): string[] {
   if (mode === 'space') {
     const ids: string[] = [];
     BREATHING_SPACE_STEPS.forEach((_, sIdx) => {
@@ -28,10 +58,10 @@ export function getVoiceClipUrlsForMode(lang: Lang, mode: PracticeMode): string[
         ids.push(getSpacePromptClipId(sIdx, pIdx));
       });
     });
-    return ids.map((id) => getVoiceClipUrl(lang, id));
+    return ids.map((id) => getVoiceClipUrl(lang, id, voiceId));
   }
   if (mode === 'scan') {
-    return BODY_SCAN_ZONES.map((z) => getVoiceClipUrl(lang, `scan-${z.id}`));
+    return BODY_SCAN_ZONES.map((z) => getVoiceClipUrl(lang, `scan-${z.id}`, voiceId));
   }
   return [];
 }

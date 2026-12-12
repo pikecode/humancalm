@@ -1,6 +1,10 @@
 ---
 import { SITE_COPY, getRoutePath, type Lang } from '../data/i18n';
-import { BODY_SCAN_ZONES, BREATHING_SPACE_STEPS } from '../data/mindfulness';
+import {
+  BODY_SCAN_ZONES,
+  BREATHING_SPACE_STEPS,
+  VOICE_OPTIONS,
+} from '../data/mindfulness';
 import { t } from '../data/quiz';
 
 interface Props {
@@ -9,6 +13,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const r = SITE_COPY[lang].reset;
+const voiceOptions = VOICE_OPTIONS[lang];
 const ignoreHref = getRoutePath(lang, 'ignore');
 const homeHref = getRoutePath(lang, 'home');
 ---
@@ -431,6 +436,37 @@ const homeHref = getRoutePath(lang, 'home');
         </div>
       </div>
 
+      {/* Progressive Voice Narrator Selector (revealed only when Voice guidance is active) */}
+      <div
+        data-voice-row
+        class="mt-3.5 hidden flex-wrap items-center justify-between gap-2 border-t border-hairline/70 pt-3.5 text-left"
+      >
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-medium tracking-wider text-mist uppercase">
+            {r.voiceLabel}
+          </span>
+          <span class="text-[11px] text-mist/75">· {r.voicePreviewHint}</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label={r.voiceLabel}>
+          {voiceOptions.map((voice, idx) => (
+            <button
+              type="button"
+              data-voice-id={voice.id}
+              class:list={[
+                'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors sm:text-xs',
+                idx === 0
+                  ? 'border-sage bg-sage-soft text-sage-deep'
+                  : 'border-hairline bg-linen/60 text-slate hover:border-sage/40',
+              ]}
+            >
+              <span>{voice.label}</span>
+              <span class="text-[10px] opacity-70">{voice.hint}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <p
         data-voice-fallback
         class="mt-3 hidden border-t border-hairline/70 pt-2.5 text-center text-[11px] leading-relaxed text-mist"
@@ -506,6 +542,8 @@ const homeHref = getRoutePath(lang, 'home');
   import {
     BODY_SCAN_ZONES,
     BREATHING_SPACE_STEPS,
+    VOICE_OPTIONS,
+    getDefaultVoiceId,
     getScanZoneClipId,
     getSpacePromptClipId,
     getVoiceClipUrl,
@@ -562,6 +600,7 @@ const homeHref = getRoutePath(lang, 'home');
     const col2Label = root.querySelector<HTMLElement>('[data-col2-label]');
     const optBreathRhythm = root.querySelector<HTMLElement>('[data-opt-breath-rhythm]');
     const optGuide = root.querySelector<HTMLElement>('[data-opt-guide]');
+    const voiceRowEl = root.querySelector<HTMLElement>('[data-voice-row]');
     const voiceFallbackEl = root.querySelector<HTMLElement>('[data-voice-fallback]');
 
     const mainBtn = root.querySelector<HTMLButtonElement>('[data-main-btn]');
@@ -576,10 +615,12 @@ const homeHref = getRoutePath(lang, 'home');
     const scanDurationBtns = root.querySelectorAll<HTMLButtonElement>('[data-scan-duration]');
     const rhythmBtns = root.querySelectorAll<HTMLButtonElement>('[data-rhythm]');
     const guideBtns = root.querySelectorAll<HTMLButtonElement>('[data-guide]');
+    const voiceBtns = root.querySelectorAll<HTMLButtonElement>('[data-voice-id]');
     const soundBtns = root.querySelectorAll<HTMLButtonElement>('[data-sound]');
 
     const audio = new CalmAudioEngine();
     const GUIDE_STORAGE_KEY = 'humancalm_reset_guide';
+    const VOICE_STORAGE_KEY = `humancalm_reset_voice_${lang}`;
 
     type RhythmKey = 'deep' | 'gentle';
     const RHYTHMS: Record<RhythmKey, { inhale: number; hold: number; exhale: number }> = {
@@ -592,12 +633,19 @@ const homeHref = getRoutePath(lang, 'home');
     let scanDurationSec = 180;
     let rhythmKey: RhythmKey = 'deep';
     let guidanceMode: GuidanceMode = 'chime';
-    let voiceAvailableCache = new Map<PracticeMode, boolean>();
+    let selectedVoiceId: string = getDefaultVoiceId(lang);
+    let voiceAvailableCache = new Map<string, boolean>();
+
+    const validVoiceIds = new Set(VOICE_OPTIONS[lang].map((v) => v.id));
 
     try {
       const savedGuide = localStorage.getItem(GUIDE_STORAGE_KEY);
       if (savedGuide === 'voice' || savedGuide === 'chime' || savedGuide === 'off') {
         guidanceMode = savedGuide;
+      }
+      const savedVoice = localStorage.getItem(VOICE_STORAGE_KEY);
+      if (savedVoice && validVoiceIds.has(savedVoice)) {
+        selectedVoiceId = savedVoice;
       }
     } catch {
       // Ignore storage errors
@@ -630,6 +678,7 @@ const homeHref = getRoutePath(lang, 'home');
     }
 
     setPillStates(guideBtns, 'data-guide', guidanceMode);
+    setPillStates(voiceBtns, 'data-voice-id', selectedVoiceId);
 
     async function requestWakeLock() {
       try {
@@ -664,12 +713,23 @@ const homeHref = getRoutePath(lang, 'home');
       return accumulatedMs + Math.max(0, Date.now() - sessionStartEpoch);
     }
 
+    function voiceCacheKey(m: PracticeMode = mode, v: string = selectedVoiceId): string {
+      return `${m}:${v}`;
+    }
+
+    function syncVoiceRowVisibility() {
+      const showVoiceRow = mode !== 'breath' && guidanceMode === 'voice';
+      voiceRowEl?.classList.toggle('hidden', !showVoiceRow);
+      voiceRowEl?.classList.toggle('flex', showVoiceRow);
+    }
+
     function updateVoiceFallbackNotice() {
+      syncVoiceRowVisibility();
       if (!voiceFallbackEl) return;
       const showFallback =
         mode !== 'breath' &&
         guidanceMode === 'voice' &&
-        voiceAvailableCache.get(mode) === false;
+        voiceAvailableCache.get(voiceCacheKey()) === false;
       voiceFallbackEl.classList.toggle('hidden', !showFallback);
     }
 
@@ -678,13 +738,14 @@ const homeHref = getRoutePath(lang, 'home');
         updateVoiceFallbackNotice();
         return;
       }
-      if (voiceAvailableCache.has(mode)) {
+      const key = voiceCacheKey();
+      if (voiceAvailableCache.has(key)) {
         updateVoiceFallbackNotice();
         return;
       }
-      const urls = getVoiceClipUrlsForMode(lang, mode);
+      const urls = getVoiceClipUrlsForMode(lang, mode, selectedVoiceId);
       const ok = await audio.preloadVoiceClips(urls);
-      voiceAvailableCache.set(mode, ok);
+      voiceAvailableCache.set(key, ok);
       updateVoiceFallbackNotice();
     }
 
@@ -786,6 +847,8 @@ const homeHref = getRoutePath(lang, 'home');
     function switchMode(nextMode: PracticeMode) {
       if (running) {
         finishSession(false);
+      } else {
+        audio.stopVoice();
       }
       mode = nextMode;
 
@@ -935,13 +998,14 @@ const homeHref = getRoutePath(lang, 'home');
 
     function triggerVoiceCue(clipId: string, afterChime: boolean) {
       if (guidanceMode !== 'voice') return;
-      if (voiceAvailableCache.get(mode) === false) return;
+      const key = voiceCacheKey();
+      if (voiceAvailableCache.get(key) === false) return;
 
-      const url = getVoiceClipUrl(lang, clipId);
+      const url = getVoiceClipUrl(lang, clipId, selectedVoiceId);
       audio.playVoiceClip(url, {
         delayMs: afterChime ? 1350 : 0,
         onUnavailable: () => {
-          voiceAvailableCache.set(mode, false);
+          voiceAvailableCache.set(key, false);
           updateVoiceFallbackNotice();
         },
       });
@@ -1067,6 +1131,7 @@ const homeHref = getRoutePath(lang, 'home');
     }
 
     function startSession() {
+      audio.stopVoice();
       doneStage?.classList.add('hidden');
       resetStage?.classList.remove('hidden');
 
@@ -1172,6 +1237,7 @@ const homeHref = getRoutePath(lang, 'home');
         if (next !== 'voice' && next !== 'chime' && next !== 'off') return;
         guidanceMode = next;
         setPillStates(guideBtns, 'data-guide', guidanceMode);
+    setPillStates(voiceBtns, 'data-voice-id', selectedVoiceId);
         try {
           localStorage.setItem(GUIDE_STORAGE_KEY, guidanceMode);
         } catch {
@@ -1181,7 +1247,31 @@ const homeHref = getRoutePath(lang, 'home');
           audio.stopVoice();
           updateVoiceFallbackNotice();
         } else {
+          updateVoiceFallbackNotice();
           void probeVoiceForCurrentMode();
+        }
+      });
+    });
+
+    voiceBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextVoice = btn.dataset.voiceId;
+        if (!nextVoice || !validVoiceIds.has(nextVoice)) return;
+        selectedVoiceId = nextVoice;
+        setPillStates(voiceBtns, 'data-voice-id', selectedVoiceId);
+        try {
+          localStorage.setItem(VOICE_STORAGE_KEY, selectedVoiceId);
+        } catch {
+          // Ignore storage errors
+        }
+        updateVoiceFallbackNotice();
+        void probeVoiceForCurrentMode();
+
+        // Gentle instant preview when idle so users can feel the voice timbre right away
+        if (!running && mode !== 'breath') {
+          const previewClip = mode === 'scan' ? 'scan-head' : 'space-1-1';
+          const url = getVoiceClipUrl(lang, previewClip, selectedVoiceId);
+          audio.playVoiceClip(url, { delayMs: 0 });
         }
       });
     });

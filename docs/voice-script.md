@@ -7,14 +7,14 @@
 ```text
 public/audio/voice/
 ├── zh/
-│   ├── space-1-1.mp3  ...  space-3-3.mp3   (9 句 · 3 分钟呼吸空间)
-│   └── scan-head.mp3  ...  scan-legs.mp3   (6 句 · 正念身体扫描)
+│   ├── custom/   (15 句 · 温润自然，定制克隆音色)
+│   └── vivian/   (15 句 · 睡前轻语，Qwen3-TTS Vivian)
 └── en/
-    ├── space-1-1.mp3  ...  space-3-3.mp3   (9 clips · 3-Min Breathing Space)
-    └── scan-head.mp3  ...  scan-legs.mp3   (6 clips · Mindful Body Scan)
+    ├── nicole/   (15 clips · Nicole Whisper soft)
+    └── heart/    (15 clips · Heart Warm & gentle)
 ```
 
-单语言共 **15 句**（中英合计 **30 段**），建议总大小控制在 `1.2–1.6 MB` 以内（按需懒加载，首页零开销）。
+每套声线包含 **15 句**（`space-1-1.mp3`…`space-3-3.mp3` 与 `scan-head.mp3`…`scan-legs.mp3`），单套约 `0.8–1.2 MB`（按需仅懒加载用户所选的那一套，首页零开销）。
 
 ## 2. 声音质感与后期规格
 

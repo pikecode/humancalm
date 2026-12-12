@@ -179,6 +179,8 @@ export const SITE_COPY = {
       guideVoice: 'Voice',
       guideChime: 'Bowl',
       guideOff: 'Silent',
+      voiceLabel: 'Voice',
+      voicePreviewHint: 'Tap to preview',
       voiceFallbackHint:
         'Voice clips are not installed yet — gently guiding with singing bowl chimes.',
       spaceDurationPill: '3 min (3 × 1m)',
@@ -418,6 +420,8 @@ export const SITE_COPY = {
       guideVoice: '轻语',
       guideChime: '仅颂钵',
       guideOff: '静音',
+      voiceLabel: '轻语声线',
+      voicePreviewHint: '点击可试听',
       voiceFallbackHint: '当前尚未部署轻语音频包，已自动为你切换为柔和颂钵引导。',
       spaceDurationPill: '3 分钟（3 × 1 分）',
       soundLabel: '环境音',
