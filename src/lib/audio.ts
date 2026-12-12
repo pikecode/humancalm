@@ -1,6 +1,22 @@
-export type SoundMode = 'off' | 'rain' | 'wind' | 'pink';
+export type SoundMode =
+  | 'off'
+  | 'rain'
+  | 'wind'
+  | 'ocean'
+  | 'stream'
+  | 'temple'
+  | 'fire'
+  | 'pink';
 
-export type TrackId = 'rain' | 'wind' | 'fire' | 'ocean' | 'cafe' | 'pink';
+export type TrackId =
+  | 'rain'
+  | 'wind'
+  | 'fire'
+  | 'ocean'
+  | 'stream'
+  | 'temple'
+  | 'cafe'
+  | 'pink';
 
 export type MixerVolumes = Record<TrackId, number>; // 0 to 100
 
@@ -151,6 +167,8 @@ export class CalmSoundMixer {
     wind: 0,
     fire: 0,
     ocean: 0,
+    stream: 0,
+    temple: 0,
     cafe: 0,
     pink: 0,
   };
@@ -216,7 +234,9 @@ export class CalmSoundMixer {
       rain: 1.05,
       wind: 1.45,
       fire: 1.4,
-      ocean: 1.25,
+      ocean: 1.28,
+      stream: 1.18,
+      temple: 1.15,
       cafe: 1.35,
       pink: 0.95,
     };
@@ -354,22 +374,22 @@ export class CalmSoundMixer {
       }, 155);
       timers.push(crackleTimer);
     } else if (id === 'ocean') {
-      // Slow rhythmic waves rolling in and receding
+      // Deep rhythmic ocean swell + frothy shoreline surf wash receding softly
       const src = ctx.createBufferSource();
       src.buffer = this.pinkBuffer;
       src.loop = true;
 
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 540;
-      lp.Q.value = 0.5;
+      lp.frequency.value = 520;
+      lp.Q.value = 0.55;
 
       const swellGain = ctx.createGain();
       swellGain.gain.value = 0.72;
 
       const waveLfo = ctx.createOscillator();
       waveLfo.type = 'sine';
-      waveLfo.frequency.value = 0.11; // ~9 sec per wave cycle
+      waveLfo.frequency.value = 0.105; // ~9.5 sec unhurried surf cycle
 
       const waveFreqGain = ctx.createGain();
       waveFreqGain.gain.value = 340;
@@ -377,16 +397,217 @@ export class CalmSoundMixer {
       waveFreqGain.connect(lp.frequency);
 
       const waveAmpGain = ctx.createGain();
-      waveAmpGain.gain.value = 0.34;
+      waveAmpGain.gain.value = 0.36;
       waveLfo.connect(waveAmpGain);
       waveAmpGain.connect(swellGain.gain);
 
       src.connect(lp);
       lp.connect(swellGain);
       swellGain.connect(gain);
+
+      // Gentle upper surf foam crest riding the wave peak
+      const foamSrc = ctx.createBufferSource();
+      foamSrc.buffer = this.pinkBuffer;
+      foamSrc.loop = true;
+
+      const foamBp = ctx.createBiquadFilter();
+      foamBp.type = 'bandpass';
+      foamBp.frequency.value = 1150;
+      foamBp.Q.value = 0.65;
+
+      const foamGain = ctx.createGain();
+      foamGain.gain.value = 0.14;
+
+      const foamAmpLfo = ctx.createGain();
+      foamAmpLfo.gain.value = 0.13;
+      waveLfo.connect(foamAmpLfo);
+      foamAmpLfo.connect(foamGain.gain);
+
+      foamSrc.connect(foamBp);
+      foamBp.connect(foamGain);
+      foamGain.connect(gain);
+
       src.start();
+      foamSrc.start();
       waveLfo.start();
-      nodes.push(src, lp, swellGain, waveLfo, waveFreqGain, waveAmpGain);
+      nodes.push(
+        src,
+        lp,
+        swellGain,
+        waveLfo,
+        waveFreqGain,
+        waveAmpGain,
+        foamSrc,
+        foamBp,
+        foamGain,
+        foamAmpLfo
+      );
+    } else if (id === 'stream') {
+      // Babbling mountain brook bed (two drifting water bands) + real upward-chirp water droplets
+      const srcA = ctx.createBufferSource();
+      srcA.buffer = this.pinkBuffer;
+      srcA.loop = true;
+
+      const bpA = ctx.createBiquadFilter();
+      bpA.type = 'bandpass';
+      bpA.frequency.value = 820;
+      bpA.Q.value = 0.72;
+
+      const lfoA = ctx.createOscillator();
+      lfoA.type = 'sine';
+      lfoA.frequency.value = 0.23;
+      const lfoAGain = ctx.createGain();
+      lfoAGain.gain.value = 240;
+      lfoA.connect(lfoAGain);
+      lfoAGain.connect(bpA.frequency);
+
+      const bedAGain = ctx.createGain();
+      bedAGain.gain.value = 0.62;
+      srcA.connect(bpA);
+      bpA.connect(bedAGain);
+      bedAGain.connect(gain);
+
+      const srcB = ctx.createBufferSource();
+      srcB.buffer = this.pinkBuffer;
+      srcB.loop = true;
+
+      const bpB = ctx.createBiquadFilter();
+      bpB.type = 'bandpass';
+      bpB.frequency.value = 2100;
+      bpB.Q.value = 1.1;
+
+      const lfoB = ctx.createOscillator();
+      lfoB.type = 'sine';
+      lfoB.frequency.value = 0.37;
+      const lfoBGain = ctx.createGain();
+      lfoBGain.gain.value = 520;
+      lfoB.connect(lfoBGain);
+      lfoBGain.connect(bpB.frequency);
+
+      const bedBGain = ctx.createGain();
+      bedBGain.gain.value = 0.28;
+      srcB.connect(bpB);
+      bpB.connect(bedBGain);
+      bedBGain.connect(gain);
+
+      srcA.start();
+      srcB.start();
+      lfoA.start();
+      lfoB.start();
+      nodes.push(srcA, bpA, lfoA, lfoAGain, bedAGain, srcB, bpB, lfoB, lfoBGain, bedBGain);
+
+      // Minnaert acoustic bubble resonance: real spring water "叮咚" droplets chirp UPWARD in frequency
+      const bubbleTimer = window.setInterval(() => {
+        if (!this.ctx || !this.tracks.has('stream') || this.muted || this.ctx.state !== 'running') return;
+        if (Math.random() > 0.58) return;
+
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const bg = this.ctx.createGain();
+        osc.type = 'sine';
+
+        const baseF = 580 + Math.random() * 920;
+        const dur = 0.032 + Math.random() * 0.036;
+        osc.frequency.setValueAtTime(baseF, t);
+        osc.frequency.exponentialRampToValueAtTime(baseF * (1.42 + Math.random() * 0.38), t + dur);
+
+        const peak = 0.08 + Math.random() * 0.11;
+        bg.gain.setValueAtTime(0.0001, t);
+        bg.gain.linearRampToValueAtTime(peak, t + 0.006);
+        bg.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.015);
+
+        osc.connect(bg);
+        bg.connect(gain);
+        osc.start(t);
+        osc.stop(t + dur + 0.025);
+      }, 240);
+      timers.push(bubbleTimer);
+    } else if (id === 'temple') {
+      // Quiet wooden temple sanctuary air + distant bronze temple bell + occasional soft wooden fish (木鱼)
+      const src = ctx.createBufferSource();
+      src.buffer = this.brownBuffer;
+      src.loop = true;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 340;
+      lp.Q.value = 0.45;
+
+      const hallGain = ctx.createGain();
+      hallGain.gain.value = 0.38;
+      src.connect(lp);
+      lp.connect(hallGain);
+      hallGain.connect(gain);
+      src.start();
+      nodes.push(src, lp, hallGain);
+
+      const strikeTempleBell = () => {
+        if (!this.ctx || !this.tracks.has('temple') || this.muted || this.ctx.state !== 'running') return;
+        const t = this.ctx.currentTime;
+        // Warm distant bronze bell inharmonic partials (G3 fundamental + gentle metallic overtones)
+        const baseFreq = Math.random() > 0.45 ? 196.0 : 220.0;
+        const partials = [
+          { ratio: 1.0, amp: 0.24, dur: 6.8 },
+          { ratio: 2.01, amp: 0.095, dur: 4.9 },
+          { ratio: 2.756, amp: 0.055, dur: 3.4 },
+          { ratio: 4.07, amp: 0.024, dur: 2.1 },
+        ];
+        partials.forEach(({ ratio, amp, dur }) => {
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const pg = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq * ratio, t);
+          pg.gain.setValueAtTime(0.0001, t);
+          pg.gain.linearRampToValueAtTime(amp, t + 0.045);
+          pg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(pg);
+          pg.connect(gain);
+          osc.start(t);
+          osc.stop(t + dur + 0.12);
+        });
+      };
+
+      const strikeWoodFish = () => {
+        if (!this.ctx || !this.tracks.has('temple') || this.muted || this.ctx.state !== 'running') return;
+        const t = this.ctx.currentTime;
+        // Soft distant hollow temple wooden-fish (木鱼) resonance
+        const osc = this.ctx.createOscillator();
+        const wg = this.ctx.createGain();
+        osc.type = 'triangle';
+        const f = 430 + Math.random() * 45;
+        osc.frequency.setValueAtTime(f * 1.18, t);
+        osc.frequency.exponentialRampToValueAtTime(f, t + 0.022);
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = f * 1.15;
+        bp.Q.value = 3.2;
+
+        wg.gain.setValueAtTime(0.0001, t);
+        wg.gain.linearRampToValueAtTime(0.16, t + 0.005);
+        wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+
+        osc.connect(bp);
+        bp.connect(wg);
+        wg.connect(gain);
+        osc.start(t);
+        osc.stop(t + 0.19);
+      };
+
+      // First gentle distant bell arrives ~0.6s after turning track on so user hears temple ambience immediately
+      const introTimer = window.setTimeout(strikeTempleBell, 600);
+      timers.push(introTimer);
+
+      const bellTimer = window.setInterval(() => {
+        if (Math.random() < 0.62) strikeTempleBell();
+      }, 11500);
+      timers.push(bellTimer);
+
+      const woodTimer = window.setInterval(() => {
+        if (Math.random() < 0.42) strikeWoodFish();
+      }, 4800);
+      timers.push(woodTimer);
     } else if (id === 'cafe') {
       // Soft cozy library/study warm indoor room ambience
       const src = ctx.createBufferSource();
@@ -451,7 +672,10 @@ export class CalmSoundMixer {
     if (!runtime) return;
     this.tracks.delete(id);
 
-    runtime.timers.forEach((timerId) => window.clearInterval(timerId));
+    runtime.timers.forEach((timerId) => {
+      window.clearInterval(timerId);
+      window.clearTimeout(timerId);
+    });
 
     if (this.ctx) {
       const now = this.ctx.currentTime;
@@ -506,7 +730,16 @@ export class CalmSoundMixer {
   }
 
   public applyPreset(preset: Partial<MixerVolumes>): void {
-    const all: TrackId[] = ['rain', 'wind', 'fire', 'ocean', 'cafe', 'pink'];
+    const all: TrackId[] = [
+      'rain',
+      'wind',
+      'fire',
+      'ocean',
+      'stream',
+      'temple',
+      'cafe',
+      'pink',
+    ];
     this.muted = false;
     const ctx = this.ensureContext();
     if (ctx && this.masterGain) {

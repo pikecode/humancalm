@@ -325,8 +325,8 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           ))}
         </div>
 
-        {/* 6 Synthesized Channels (2x3 tactile soundpad on mobile, 3x2 on desktop) */}
-        <div class="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3 lg:grid-cols-3">
+        {/* 8 Synthesized Channels (2x4 tactile soundpad on mobile, 4x2 on desktop) */}
+        <div class="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3 lg:grid-cols-4">
           {SOUND_TRACKS.map((track) => (
             <div
               data-track-card={track.id}
@@ -354,6 +354,12 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
                     )}
                     {track.id === 'ocean' && (
                       <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+                    )}
+                    {track.id === 'stream' && (
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c2.2 3.2 4 5.5 4 7.7a4 4 0 1 1-8 0c0-2.2 1.8-4.5 4-7.7Z"/><path d="M4 18.5c2.2-1.4 4.4-1.4 6.6 0s4.4 1.4 6.6 0c1-.6 2-.9 2.8-.9"/></svg>
+                    )}
+                    {track.id === 'temple' && (
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2"/><path d="M6 15a6 6 0 0 1 12 0l1.2 3H4.8L6 15Z"/><path d="M9.5 18a2.5 2.5 0 0 0 5 0"/></svg>
                     )}
                     {track.id === 'cafe' && (
                       <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></svg>
@@ -632,7 +638,16 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     const liveBadge = desk.querySelector<HTMLElement>('[data-mixer-live]');
     const clearBtn = desk.querySelector<HTMLButtonElement>('[data-mixer-clear]');
 
-    const TRACK_IDS: TrackId[] = ['rain', 'wind', 'fire', 'ocean', 'cafe', 'pink'];
+    const TRACK_IDS: TrackId[] = [
+      'rain',
+      'wind',
+      'fire',
+      'ocean',
+      'stream',
+      'temple',
+      'cafe',
+      'pink',
+    ];
     let pendingSharedMix: Partial<MixerVolumes> | null = null;
     let shareResetTimer: number | null = null;
 

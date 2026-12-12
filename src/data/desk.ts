@@ -41,9 +41,21 @@ export const SOUND_TRACKS: SoundTrackMeta[] = [
   },
   {
     id: 'ocean',
-    label: { en: 'Ocean Tide', zh: '海浪潮汐' },
-    hint: { en: 'Unhurried rolling waves', zh: '缓慢涨落的海岸潮声' },
+    label: { en: 'Ocean Surf', zh: '海水涛声' },
+    hint: { en: 'Rolling waves & soft surf', zh: '起伏浪涌与海岸涛声' },
     defaultOnVolume: 60,
+  },
+  {
+    id: 'stream',
+    label: { en: 'Spring Brook', zh: '泉水叮咚' },
+    hint: { en: 'Babbling stream & droplets', zh: '山涧溪流与清脆水滴' },
+    defaultOnVolume: 58,
+  },
+  {
+    id: 'temple',
+    label: { en: 'Quiet Temple', zh: '古寺禅韵' },
+    hint: { en: 'Distant bell & wood chime', zh: '远景梵钟与轻柔木鱼' },
+    defaultOnVolume: 56,
   },
   {
     id: 'cafe',
@@ -74,6 +86,16 @@ export const SOUND_PRESETS: SoundPreset[] = [
     id: 'coast',
     label: { en: 'Coastal Calm', zh: '海边静读' },
     volumes: { ocean: 74, wind: 26 },
+  },
+  {
+    id: 'temple-brook',
+    label: { en: 'Temple Brook', zh: '古寺听泉' },
+    volumes: { temple: 58, stream: 50, wind: 18 },
+  },
+  {
+    id: 'valley-stream',
+    label: { en: 'Mountain Brook', zh: '山涧幽居' },
+    volumes: { stream: 64, wind: 34, rain: 20 },
   },
   {
     id: 'focus',

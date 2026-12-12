@@ -297,7 +297,7 @@ const homeHref = getRoutePath(lang, 'home');
       data-settings-card
       class="editorial-card mx-auto mt-4 max-w-2xl rounded-3xl p-4 transition-opacity duration-500 sm:mt-6 sm:p-6"
     >
-      <div class="grid grid-cols-2 gap-4 text-left sm:grid-cols-3 sm:gap-5">
+      <div class="grid grid-cols-2 gap-4 text-left sm:gap-6">
         {/* Column 1: Duration (Breath: 90s/3m | Space: 3m fixed | Scan: 3m/5m) */}
         <div>
           <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
@@ -398,37 +398,65 @@ const homeHref = getRoutePath(lang, 'home');
           </div>
         </div>
 
-        {/* Column 3: Ambient Soundscape */}
-        <div class="col-span-2 sm:col-span-1">
+        {/* Row 2: Ambient Soundscape (8 clean options: 2x4 mobile, 8x1 desktop) */}
+        <div class="col-span-2 border-t border-hairline/70 pt-3.5">
           <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
             {r.soundLabel}
           </p>
-          <div class="mt-2 grid grid-cols-4 gap-1.5 sm:mt-2.5 sm:grid-cols-2" role="group" aria-label={r.soundLabel}>
+          <div class="mt-2 grid grid-cols-4 gap-1.5 sm:mt-2.5 sm:grid-cols-8" role="group" aria-label={r.soundLabel}>
             <button
               type="button"
               data-sound="off"
-              class="cursor-pointer rounded-full border border-sage bg-sage-soft px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-2.5 sm:text-xs"
+              class="cursor-pointer rounded-full border border-sage bg-sage-soft px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-2 sm:text-xs"
             >
               {r.sounds.off}
             </button>
             <button
               type="button"
               data-sound="rain"
-              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2.5 sm:text-xs"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
             >
               {r.sounds.rain}
             </button>
             <button
               type="button"
               data-sound="wind"
-              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2.5 sm:text-xs"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
             >
               {r.sounds.wind}
             </button>
             <button
               type="button"
+              data-sound="ocean"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
+            >
+              {r.sounds.ocean}
+            </button>
+            <button
+              type="button"
+              data-sound="stream"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
+            >
+              {r.sounds.stream}
+            </button>
+            <button
+              type="button"
+              data-sound="temple"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
+            >
+              {r.sounds.temple}
+            </button>
+            <button
+              type="button"
+              data-sound="fire"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
+            >
+              {r.sounds.fire}
+            </button>
+            <button
+              type="button"
               data-sound="pink"
-              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2.5 sm:text-xs"
+              class="cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
             >
               {r.sounds.pink}
             </button>
