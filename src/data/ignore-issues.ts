@@ -20,6 +20,66 @@ export interface IgnoreIssue {
 
 export const IGNORE_ISSUES: IgnoreIssue[] = [
   {
+    number: '02',
+    dateLabel: {
+      en: 'Issue #02 · December 2026',
+      zh: '第 02 期 · 2026 年 12 月',
+    },
+    headline: {
+      en: 'Three quiet-evening drains you can leave untouched this week.',
+      zh: '这周最容易偷走晚间松弛感的三件小事，你可以直接放下。',
+    },
+    intro: {
+      en: 'Rest rarely fails because we have no free hours — it fails because noise slips into the hours we already protected. Here are three subtle drains worth skipping this week.',
+      zh: '很多人不是没有休息时间，而是好不容易留出来的夜晚，被零碎的噪音一点点填满。下面这三件小事，这周可以放心跳过。',
+    },
+    items: [
+      {
+        tag: { en: 'Late-Night News', zh: '睡前补刷' },
+        noise: {
+          en: 'Catching up on breaking headlines and heated comment threads right before bed',
+          zh: '临睡前把当天热搜、新闻和争吵评论区全部“补刷一遍”',
+        },
+        whySkip: {
+          en: 'Nothing you read at 11:30 PM gives you real leverage until morning, yet your nervous system absorbs every ounce of urgency. Anything truly important will still be waiting in daylight.',
+          zh: '深夜十一点半刷到的焦虑信息，你此刻什么也改变不了，但神经系统会替你紧张整晚。真正重要的事，明天早上醒来依然来得及看。',
+        },
+      },
+      {
+        tag: { en: 'Productive Rest', zh: '功利休息' },
+        noise: {
+          en: 'The guilt that every weekend hour must be spent “optimizing” or self-improving',
+          zh: '觉得周末不学点东西、不打卡自律就是“虚度光阴”的隐形内疚',
+        },
+        whySkip: {
+          en: 'Rest is not a reward you earn after finishing an endless list — it is how a human stays whole. Unstructured afternoons with zero output quietly restore the clarity that hustle never can.',
+          zh: '休息不是完成所有待办后才配领的奖品，而是人维持清醒的底盘。允许自己有几个毫无产出的下午，反而最能把精气神养回来。',
+        },
+      },
+      {
+        tag: { en: 'Inbox Clutter', zh: '促销红点' },
+        noise: {
+          en: 'Endless promotional digests, countdown sales, and unread badge anxiety',
+          zh: '清不完的营销推送、限时倒计时与红点强迫症',
+        },
+        whySkip: {
+          en: 'Every red badge borrows a tiny slice of your attention without asking permission. Muting three noisy channels today buys you dozens of quieter mornings ahead.',
+          zh: '每一个亮起的小红点都在未经允许地借走你的注意力。今天随手退订或静音三个最吵的推送源，换来的是接下来几十个清净的早晨。',
+        },
+      },
+    ],
+    keepOne: {
+      title: {
+        en: 'Keep one unhurried 20-minute evening walk without headphones.',
+        zh: '留出晚饭后 20 分钟不带耳机的慢走或发呆。',
+      },
+      body: {
+        en: 'Step outside after dinner — or sit beside an open window — and let the day settle on its own. No podcasts, no step goals, just cool air and your own unhurried thoughts.',
+        zh: '晚饭后下楼慢慢走一圈，或者靠在窗边吹会儿风。不听播客、不盯步数，让白天的思绪像泥沙一样自然沉落下来。',
+      },
+    },
+  },
+  {
     number: '01',
     dateLabel: {
       en: 'Issue #01 · December 2026',

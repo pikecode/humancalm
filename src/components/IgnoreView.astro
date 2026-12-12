@@ -106,8 +106,8 @@ const [latest, ...older] = IGNORE_ISSUES;
     )}
   </section>
 
-  {/* Newsletter */}
-  <div class="calm-reveal-delay-3 mt-14">
+  {/* Newsletter (renders only when PUBLIC_NEWSLETTER_ACTION is configured) */}
+  <div class="calm-reveal-delay-3 mt-14 empty:hidden">
     <NewsletterBox lang={lang} />
   </div>
 </div>

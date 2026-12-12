@@ -8,9 +8,10 @@ interface Props {
 
 const { lang, compact = false } = Astro.props;
 const n = SITE_COPY[lang].newsletter;
-const newsletterAction = import.meta.env.PUBLIC_NEWSLETTER_ACTION ?? '';
+const newsletterAction = (import.meta.env.PUBLIC_NEWSLETTER_ACTION ?? '').trim();
 ---
 
+{newsletterAction && (
 <section
   class:list={[
     'editorial-card rounded-3xl',
@@ -49,7 +50,7 @@ const newsletterAction = import.meta.env.PUBLIC_NEWSLETTER_ACTION ?? '';
         required
         autocomplete="email"
         placeholder={n.placeholder}
-        class="w-full flex-1 rounded-full border border-hairline bg-linen/70 px-5 py-3 text-base text-ink placeholder:text-mist focus:border-sage focus:bg-white focus:outline-none sm:text-sm"
+        class="w-full flex-1 rounded-full border border-hairline bg-linen/70 px-5 py-3 text-base text-ink placeholder:text-mist focus:border-sage focus:bg-white sm:text-sm"
       />
       <button
         type="submit"
@@ -74,12 +75,10 @@ const newsletterAction = import.meta.env.PUBLIC_NEWSLETTER_ACTION ?? '';
       <p class="mt-1 text-xs leading-relaxed text-sage-deep/85">
         {n.successBody}
       </p>
-      {!newsletterAction && (
-        <p class="mt-2 text-[11px] text-slate">{n.previewNotice}</p>
-      )}
     </div>
   </div>
 </section>
+)}
 
 <script>
   document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((form) => {

@@ -410,14 +410,14 @@ const homeHref = getRoutePath(lang, 'home');
             <button
               type="button"
               data-guide="voice"
-              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-1.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
+              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-1.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-2 sm:text-xs"
             >
               {r.guideVoice}
             </button>
             <button
               type="button"
               data-guide="chime"
-              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-1.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-2 sm:text-xs"
+              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-1.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
             >
               {r.guideChime}
             </button>
@@ -707,7 +707,7 @@ const homeHref = getRoutePath(lang, 'home');
     let breathDurationSec = 90;
     let scanDurationSec = 180;
     let rhythmKey: RhythmKey = 'deep';
-    let guidanceMode: GuidanceMode = 'chime';
+    let guidanceMode: GuidanceMode = 'voice';
     let selectedVoiceId: string = getDefaultVoiceId(lang);
     let voiceAvailableCache = new Map<string, boolean>();
 

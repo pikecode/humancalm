@@ -13,8 +13,8 @@ export interface VoiceOption {
 
 export const VOICE_OPTIONS: Record<Lang, VoiceOption[]> = {
   zh: [
-    { id: 'custom', label: '温润自然', hint: '柔和松弛' },
     { id: 'vivian', label: '睡前轻语', hint: '极柔软糯' },
+    { id: 'custom', label: '温润自然', hint: '柔和松弛' },
   ],
   en: [
     { id: 'nicole', label: 'Nicole', hint: 'Whisper soft' },

@@ -31,7 +31,7 @@ export const SITE_COPY = {
       home: {
         title: 'HumanCalm — Calm Focus Desk & Ambient Soundscape',
         description:
-          'A quiet browser sanctuary to keep open while you work or unwind. Mix real-time rain, wind, fireplace, and ocean sounds, run an unhurried focus timer, and release racing thoughts.',
+          'A quiet browser sanctuary with zero login or tracking. Mix 8 real-time soundscapes (rain, forest wind, temple bell, spring brook, ocean surf, fireplace), run an unhurried focus timer, and unwind with guided mindful resets.',
       },
       check: {
         title: '60-Second Mental Noise Radar — HumanCalm',
@@ -279,7 +279,7 @@ export const SITE_COPY = {
       home: {
         title: 'HumanCalm — 冷静专注工作台与实时白噪音减压空间',
         description:
-          '打开即可常驻浏览器标签页的安静空间：6 音轨实时白噪音混音（细雨/林风/壁炉/海浪）、不焦虑专注钟与焦虑碎纸机，陪你放下内耗、找回平静与专注。',
+          '打开即可常驻浏览器标签页的安静空间：8 音轨实时白噪音混音（细雨 / 林风 / 古寺 / 山泉 / 海涛 / 壁炉）、不焦虑专注钟、焦虑碎纸机与正念轻语练习室，免登录零追踪。',
       },
       check: {
         title: '60 秒心绪噪音雷达 — HumanCalm',
