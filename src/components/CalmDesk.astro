@@ -263,6 +263,13 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
             </button>
             <button
               type="button"
+              data-mixer-share
+              class="hidden cursor-pointer rounded-full border border-hairline bg-linen/70 px-3 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40 hover:text-ink"
+            >
+              {d.mixer.shareBtn}
+            </button>
+            <button
+              type="button"
               data-mixer-clear
               class="cursor-pointer rounded-full px-2 py-1.5 text-xs text-mist transition-colors hover:text-ink"
             >
@@ -270,6 +277,14 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
             </button>
           </div>
         </div>
+
+        <p
+          data-shared-mix-banner
+          class="mt-3 hidden rounded-2xl border border-sage/20 bg-sage-soft/70 px-3.5 py-2 text-xs text-sage-deep"
+          role="status"
+        >
+          {d.mixer.sharedBanner}
+        </p>
 
         {/* Curated One-Click Scene Presets */}
         <div class="mt-3.5 grid grid-cols-2 gap-1.5 sm:mt-4 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
@@ -449,9 +464,17 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     const baseTitle = document.title;
 
     // ------------------------------------------------------------------
-    // 1. Local Daily Stats (100% private, resets each day)
+    // 1. Local Daily Stats (100% private, resets at local midnight)
     // ------------------------------------------------------------------
-    const todayKey = `humancalm_daily_${new Date().toISOString().slice(0, 10)}`;
+    function getLocalDateKey(): string {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const todayKey = `humancalm_daily_${getLocalDateKey()}`;
     interface DailyStats {
       minutes: number;
       worries: number;
@@ -521,8 +544,17 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     });
 
     const moodBtns = desk.querySelectorAll<HTMLButtonElement>('[data-mood-btn]');
+    const MOOD_THEME_COLOR: Record<string, string> = {
+      linen: '#F7F5F0',
+      mist: '#EEF2EE',
+      dusk: '#F3ECE2',
+    };
     function applyMood(mood: string) {
       document.documentElement.dataset.mood = mood;
+      const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (themeMeta && MOOD_THEME_COLOR[mood]) {
+        themeMeta.content = MOOD_THEME_COLOR[mood];
+      }
       moodBtns.forEach((btn) => {
         const active = btn.dataset.moodBtn === mood;
         btn.classList.toggle('ring-2', active);
@@ -572,8 +604,38 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     const toggleBtns = desk.querySelectorAll<HTMLButtonElement>('[data-track-toggle]');
     const presetBtns = desk.querySelectorAll<HTMLButtonElement>('[data-preset-id]');
     const muteBtn = desk.querySelector<HTMLButtonElement>('[data-mixer-mute]');
+    const shareBtn = desk.querySelector<HTMLButtonElement>('[data-mixer-share]');
+    const sharedBanner = desk.querySelector<HTMLElement>('[data-shared-mix-banner]');
     const liveBadge = desk.querySelector<HTMLElement>('[data-mixer-live]');
     const clearBtn = desk.querySelector<HTMLButtonElement>('[data-mixer-clear]');
+
+    const TRACK_IDS: TrackId[] = ['rain', 'wind', 'fire', 'ocean', 'cafe', 'pink'];
+    let pendingSharedMix: Partial<MixerVolumes> | null = null;
+    let shareResetTimer: number | null = null;
+
+    function parseMixFromUrl(): Partial<MixerVolumes> | null {
+      const raw = new URLSearchParams(window.location.search).get('mix');
+      if (!raw) return null;
+      const parsed: Partial<MixerVolumes> = {};
+      let hasPositive = false;
+      raw.split(',').forEach((entry) => {
+        const [k, v] = entry.split(':');
+        if (TRACK_IDS.includes(k as TrackId)) {
+          const num = Math.max(0, Math.min(100, Math.round(Number(v))));
+          if (!Number.isNaN(num) && num > 0) {
+            parsed[k as TrackId] = num;
+            hasPositive = true;
+          }
+        }
+      });
+      return hasPositive ? parsed : null;
+    }
+
+    function encodeMixQuery(volumes: MixerVolumes): string {
+      return TRACK_IDS.filter((id) => volumes[id] > 0)
+        .map((id) => `${id}:${volumes[id]}`)
+        .join(',');
+    }
 
     function syncMixerControlState() {
       const vols = mixer.getVolumes();
@@ -583,6 +645,14 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       if (liveBadge) {
         liveBadge.classList.toggle('inline-flex', isPlaying);
         liveBadge.classList.toggle('hidden', !isPlaying);
+      }
+
+      if (shareBtn) {
+        shareBtn.classList.toggle('hidden', !anyActive);
+      }
+
+      if (anyActive && sharedBanner) {
+        sharedBanner.classList.add('hidden');
       }
 
       if (muteBtn) {
@@ -686,24 +756,28 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     });
 
     muteBtn?.addEventListener('click', () => {
-      // If nothing is active yet and user clicks Mute/Play, restore saved mix or Rainy Library
+      // If nothing is active yet and user clicks Mute/Play, restore shared URL mix, saved mix, or Rainy Library
       const vols = mixer.getVolumes();
       const anyActive = Object.values(vols).some((v) => v > 0);
       if (!anyActive) {
-        let restored: Partial<MixerVolumes> | null = null;
-        try {
-          const raw = localStorage.getItem(MIX_STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw) as Partial<MixerVolumes>;
-            if (Object.values(parsed).some((v) => (v ?? 0) > 0)) {
-              restored = parsed;
+        let restored: Partial<MixerVolumes> | null = pendingSharedMix;
+        pendingSharedMix = null;
+        if (!restored) {
+          try {
+            const raw = localStorage.getItem(MIX_STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw) as Partial<MixerVolumes>;
+              if (Object.values(parsed).some((v) => (v ?? 0) > 0)) {
+                restored = parsed;
+              }
             }
+          } catch {
+            // Ignore
           }
-        } catch {
-          // Ignore
         }
         mixer.applyPreset(restored || SOUND_PRESETS[0].volumes);
         syncAllTracksUI(mixer.getVolumes());
+        persistMix(mixer.getVolumes());
         return;
       }
 
@@ -711,16 +785,63 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       syncMixerControlState();
     });
 
+    shareBtn?.addEventListener('click', async () => {
+      const encoded = encodeMixQuery(mixer.getVolumes());
+      if (!encoded) return;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?mix=${encoded}`;
+      try {
+        window.history.replaceState(null, '', `?mix=${encoded}`);
+      } catch {
+        // Ignore history restrictions
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const temp = document.createElement('input');
+          temp.value = shareUrl;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          temp.remove();
+        }
+        if (shareBtn) {
+          shareBtn.textContent = copy.mixer.shareCopied;
+          if (shareResetTimer) window.clearTimeout(shareResetTimer);
+          shareResetTimer = window.setTimeout(() => {
+            if (shareBtn) shareBtn.textContent = copy.mixer.shareBtn;
+          }, 2200);
+        }
+      } catch {
+        // URL is already updated in the address bar as fallback
+      }
+    });
+
     clearBtn?.addEventListener('click', () => {
+      pendingSharedMix = null;
+      sharedBanner?.classList.add('hidden');
       mixer.stopAll();
       syncAllTracksUI(mixer.getVolumes());
       presetBtns.forEach((b) => {
         b.classList.remove('border-sage', 'bg-sage-soft', 'text-sage-deep');
       });
+      if (window.location.search.includes('mix=')) {
+        try {
+          window.history.replaceState(null, '', window.location.pathname);
+        } catch {
+          // Ignore
+        }
+      }
     });
 
-    // Pre-populate visual sliders subtly from last saved mix? Better: keep silent on page load
-    // (respecting browser autoplay & calm) and let 1 click on any preset or track start smoothly.
+    // If opened with a ?mix=... shared recipe link, pre-populate slider visuals gently
+    // while keeping silent until the user taps Play Sound (respecting browser autoplay).
+    const urlMix = parseMixFromUrl();
+    if (urlMix) {
+      pendingSharedMix = urlMix;
+      TRACK_IDS.forEach((id) => syncTrackUI(id, urlMix[id] ?? 0));
+      sharedBanner?.classList.remove('hidden');
+    }
 
     // ------------------------------------------------------------------
     // 4. Unhurried Focus Timer

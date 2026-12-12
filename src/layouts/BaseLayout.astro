@@ -35,6 +35,7 @@ const zhPath = getRoutePath('zh', route);
 const canonicalUrl = `${siteOrigin}${canonicalPath === '/' ? '/' : canonicalPath}`;
 const enUrl = `${siteOrigin}${enPath === '/' ? '/' : enPath}`;
 const zhUrl = `${siteOrigin}${zhPath}`;
+const ogImageUrl = `${siteOrigin}${lang === 'zh' ? '/og-zh.png' : '/og-en.png'}`;
 const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 ---
 
@@ -44,7 +45,12 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#F7F5F0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="HumanCalm" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
 
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
@@ -59,10 +65,24 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
     <meta property="og:title" content={meta.title} />
     <meta property="og:description" content={meta.description} />
     <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:locale" content={lang === 'zh' ? 'zh_CN' : 'en_US'} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={meta.title} />
     <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {/* Hydrate saved atmospheric mood before first paint to prevent theme flash across pages */}
+    <script is:inline>
+      try {
+        var m = localStorage.getItem('humancalm_mood');
+        if (m === 'linen' || m === 'mist' || m === 'dusk') {
+          document.documentElement.dataset.mood = m;
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body class="flex min-h-screen flex-col text-ink antialiased">
     <Header lang={lang} route={route} immersive={immersive} />
@@ -70,6 +90,14 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
       <slot />
     </main>
     {!immersive && <Footer lang={lang} />}
+
+    <script is:inline>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
 
     {cfToken && (
       <script

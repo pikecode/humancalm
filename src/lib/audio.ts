@@ -117,6 +117,22 @@ function createBrownNoiseBuffer(ctx: AudioContext, seconds = 8): AudioBuffer {
   return buffer;
 }
 
+function createCracklePool(ctx: AudioContext, count = 6): AudioBuffer[] {
+  const pool: AudioBuffer[] = [];
+  for (let n = 0; n < count; n++) {
+    const dur = 0.012 + (n / Math.max(1, count - 1)) * 0.02;
+    const burstLen = Math.max(64, Math.floor(ctx.sampleRate * dur));
+    const burst = ctx.createBuffer(1, burstLen, ctx.sampleRate);
+    const ch = burst.getChannelData(0);
+    for (let i = 0; i < burstLen; i++) {
+      const env = Math.pow(1 - i / burstLen, 2.0);
+      ch[i] = (Math.random() * 2 - 1) * env;
+    }
+    pool.push(burst);
+  }
+  return pool;
+}
+
 /**
  * 6-Channel Real-Time Web Audio Ambient Sound Mixer for the Calm Focus Desk.
  * Supports simultaneous mixing of rain, forest wind, fireplace, ocean tide,
@@ -128,6 +144,7 @@ export class CalmSoundMixer {
   private limiter: DynamicsCompressorNode | null = null;
   private pinkBuffer: AudioBuffer | null = null;
   private brownBuffer: AudioBuffer | null = null;
+  private cracklePool: AudioBuffer[] = [];
   private tracks = new Map<TrackId, TrackRuntime>();
   private volumes: MixerVolumes = {
     rain: 0,
@@ -138,7 +155,18 @@ export class CalmSoundMixer {
     pink: 0,
   };
   private masterVolume = 0.92;
+  private duckFactor = 1;
   private muted = false;
+
+  public getAudioNodes(): { ctx: AudioContext; output: AudioNode } | null {
+    const ctx = this.ensureContext();
+    if (!ctx) return null;
+    return { ctx, output: this.limiter ?? ctx.destination };
+  }
+
+  private getEffectiveMasterGain(): number {
+    return this.muted ? 0 : this.masterVolume * this.duckFactor;
+  }
 
   private ensureContext(): AudioContext | null {
     if (!this.ctx) {
@@ -152,7 +180,7 @@ export class CalmSoundMixer {
 
     if (!this.masterGain) {
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.muted ? 0 : this.masterVolume;
+      this.masterGain.gain.value = this.getEffectiveMasterGain();
 
       // Soft dynamics limiter prevents clipping even if all 6 channels are at 100%
       this.limiter = this.ctx.createDynamicsCompressor();
@@ -171,6 +199,9 @@ export class CalmSoundMixer {
     }
     if (!this.brownBuffer) {
       this.brownBuffer = createBrownNoiseBuffer(this.ctx, 8);
+    }
+    if (this.cracklePool.length === 0) {
+      this.cracklePool = createCracklePool(this.ctx, 6);
     }
 
     return this.ctx;
@@ -298,22 +329,16 @@ export class CalmSoundMixer {
       flickerLfo.start();
       nodes.push(src, lp, flickerLfo, flickerGain);
 
-      // Cozy crisp wood crackles
+      // Cozy crisp wood crackles (reuses pre-generated burst buffer pool for minimal GC)
       const crackleTimer = window.setInterval(() => {
         if (!this.ctx || !this.tracks.has('fire') || this.muted || this.ctx.state !== 'running') return;
-        if (Math.random() > 0.45) return;
+        if (this.cracklePool.length === 0 || Math.random() > 0.45) return;
 
         const t = this.ctx.currentTime;
-        const burstLen = Math.floor(this.ctx.sampleRate * (0.012 + Math.random() * 0.02));
-        const burst = this.ctx.createBuffer(1, burstLen, this.ctx.sampleRate);
-        const ch = burst.getChannelData(0);
-        for (let i = 0; i < burstLen; i++) {
-          const env = Math.pow(1 - i / burstLen, 2.0);
-          ch[i] = (Math.random() * 2 - 1) * env;
-        }
-
+        const burst = this.cracklePool[Math.floor(Math.random() * this.cracklePool.length)];
         const bSrc = this.ctx.createBufferSource();
         bSrc.buffer = burst;
+        bSrc.playbackRate.value = 0.85 + Math.random() * 0.35;
         const hp = this.ctx.createBiquadFilter();
         hp.type = 'bandpass';
         hp.frequency.value = 1700 + Math.random() * 2500;
@@ -487,7 +512,7 @@ export class CalmSoundMixer {
     if (ctx && this.masterGain) {
       const now = ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(this.masterVolume, now, 0.12);
+      this.masterGain.gain.setTargetAtTime(this.getEffectiveMasterGain(), now, 0.12);
     }
     all.forEach((id) => {
       this.setTrackVolume(id, preset[id] ?? 0);
@@ -500,7 +525,23 @@ export class CalmSoundMixer {
     if (!ctx || !this.masterGain) return;
     const now = ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setTargetAtTime(mute ? 0 : this.masterVolume, now, 0.12);
+    this.masterGain.gain.setTargetAtTime(this.getEffectiveMasterGain(), now, 0.12);
+  }
+
+  /**
+   * Smoothly dips ambient soundscape (~ -4 dB) while gentle voice guidance speaks,
+   * then glides back up once the spoken line finishes.
+   */
+  public setAmbientDucking(ducked: boolean): void {
+    this.duckFactor = ducked ? 0.62 : 1;
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setTargetAtTime(
+      this.getEffectiveMasterGain(),
+      now,
+      ducked ? 0.24 : 0.42
+    );
   }
 
   public isMuted(): boolean {
@@ -535,7 +576,7 @@ export class CalmSoundMixer {
         g.gain.linearRampToValueAtTime(amp, now + 0.025);
         g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(this.limiter ?? ctx.destination);
         osc.start(now);
         osc.stop(now + dur + 0.1);
       });
@@ -567,7 +608,7 @@ export class CalmSoundMixer {
         g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 3.1);
 
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(this.limiter ?? ctx.destination);
         osc.start(now + idx * 0.11);
         osc.stop(now + idx * 0.11 + 3.2);
       });
@@ -590,11 +631,18 @@ export class CalmSoundMixer {
 }
 
 /**
- * Single-track simplified wrapper used by the dedicated 90-Second Calm Reset page.
+ * Single-track simplified wrapper + gentle voice guidance player used by the Mindful Practice studio.
+ * Supports lazy preloading of static guided voice clips with automatic ambient ducking and graceful
+ * fallback to singing-bowl chimes when voice assets are absent.
  */
 export class CalmAudioEngine {
   private mixer = new CalmSoundMixer();
   private currentMode: SoundMode = 'off';
+  private voiceBuffers = new Map<string, AudioBuffer | null>();
+  private activeVoiceSource: AudioBufferSourceNode | null = null;
+  private activeVoiceGain: GainNode | null = null;
+  private voiceDelayTimer: number | null = null;
+  private voiceRequestToken = 0;
 
   public setMode(mode: SoundMode): void {
     if (mode === this.currentMode) return;
@@ -617,11 +665,170 @@ export class CalmAudioEngine {
     this.mixer.playBellChime();
   }
 
+  private async fetchVoiceBuffer(url: string): Promise<AudioBuffer | null> {
+    if (this.voiceBuffers.has(url)) {
+      return this.voiceBuffers.get(url) ?? null;
+    }
+
+    const nodes = this.mixer.getAudioNodes();
+    if (!nodes) return null;
+
+    try {
+      const res = await fetch(url, { cache: 'force-cache' });
+      if (!res.ok) {
+        this.voiceBuffers.set(url, null);
+        return null;
+      }
+      const arr = await res.arrayBuffer();
+      const decoded = await nodes.ctx.decodeAudioData(arr);
+      this.voiceBuffers.set(url, decoded);
+      return decoded;
+    } catch {
+      this.voiceBuffers.set(url, null);
+      return null;
+    }
+  }
+
+  /**
+   * Lazily probes and caches guided voice clips for the active practice mode.
+   * Returns true if at least one voice clip is available, false if the voice pack is not deployed yet.
+   */
+  public async preloadVoiceClips(urls: string[]): Promise<boolean> {
+    if (urls.length === 0) return false;
+    const first = await this.fetchVoiceBuffer(urls[0]);
+    if (!first) {
+      // Mark remaining as unchecked so we don't spam 404 requests if pack is absent
+      return false;
+    }
+    // Preload the rest quietly in background
+    void Promise.all(urls.slice(1).map((u) => this.fetchVoiceBuffer(u)));
+    return true;
+  }
+
+  /**
+   * Plays a warm spoken guidance clip (optionally delayed so a bowl chime rings cleanly first),
+   * smoothly ducking background ambience while speaking. Returns false if unavailable.
+   */
+  public playVoiceClip(
+    url: string,
+    opts?: { delayMs?: number; onUnavailable?: () => void }
+  ): void {
+    this.stopVoice();
+    const token = ++this.voiceRequestToken;
+    const delayMs = opts?.delayMs ?? 0;
+
+    const run = async () => {
+      const buffer = await this.fetchVoiceBuffer(url);
+      if (token !== this.voiceRequestToken) return;
+      if (!buffer) {
+        opts?.onUnavailable?.();
+        return;
+      }
+
+      const nodes = this.mixer.getAudioNodes();
+      if (!nodes) return;
+      const { ctx, output } = nodes;
+
+      const startPlayback = () => {
+        if (token !== this.voiceRequestToken) return;
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+
+        const gain = ctx.createGain();
+        const now = ctx.currentTime;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.95, now + 0.06);
+
+        src.connect(gain);
+        gain.connect(output);
+
+        this.activeVoiceSource = src;
+        this.activeVoiceGain = gain;
+        this.mixer.setAmbientDucking(true);
+
+        src.onended = () => {
+          if (this.activeVoiceSource === src) {
+            this.activeVoiceSource = null;
+            this.activeVoiceGain = null;
+            this.mixer.setAmbientDucking(false);
+          }
+          try {
+            src.disconnect();
+            gain.disconnect();
+          } catch {
+            // Safe cleanup
+          }
+        };
+
+        src.start(now);
+      };
+
+      if (ctx.state === 'suspended') {
+        void ctx.resume().then(startPlayback);
+      } else {
+        startPlayback();
+      }
+    };
+
+    if (delayMs > 0) {
+      this.voiceDelayTimer = window.setTimeout(() => {
+        this.voiceDelayTimer = null;
+        void run();
+      }, delayMs);
+    } else {
+      void run();
+    }
+  }
+
+  public stopVoice(): void {
+    this.voiceRequestToken += 1;
+    if (this.voiceDelayTimer !== null) {
+      window.clearTimeout(this.voiceDelayTimer);
+      this.voiceDelayTimer = null;
+    }
+
+    const src = this.activeVoiceSource;
+    const gain = this.activeVoiceGain;
+    this.activeVoiceSource = null;
+    this.activeVoiceGain = null;
+    this.mixer.setAmbientDucking(false);
+
+    if (src) {
+      const nodes = this.mixer.getAudioNodes();
+      if (nodes && gain) {
+        const now = nodes.ctx.currentTime;
+        try {
+          gain.gain.cancelScheduledValues(now);
+          gain.gain.setTargetAtTime(0.0001, now, 0.06);
+        } catch {
+          // Ignore
+        }
+        window.setTimeout(() => {
+          try {
+            src.stop();
+            src.disconnect();
+            gain.disconnect();
+          } catch {
+            // Safe cleanup
+          }
+        }, 220);
+      } else {
+        try {
+          src.stop();
+          src.disconnect();
+        } catch {
+          // Safe cleanup
+        }
+      }
+    }
+  }
+
   public getMode(): SoundMode {
     return this.currentMode;
   }
 
   public stop(): void {
+    this.stopVoice();
     this.currentMode = 'off';
     this.mixer.stopAll();
   }

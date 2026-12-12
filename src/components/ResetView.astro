@@ -350,21 +350,28 @@ const homeHref = getRoutePath(lang, 'home');
             </button>
           </div>
 
-          {/* Chime Toggle for Space & Body Scan */}
-          <div data-opt-chime class="mt-2 hidden gap-1.5 sm:mt-2.5 sm:gap-2">
+          {/* Guidance Selector for Space & Body Scan (Voice / Bowl Chime / Silent) */}
+          <div data-opt-guide class="mt-2 hidden gap-1 sm:mt-2.5 sm:gap-1.5" role="group" aria-label={r.chimeLabel}>
             <button
               type="button"
-              data-chime="on"
-              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-3 sm:text-xs"
+              data-guide="voice"
+              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-1.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
             >
-              {r.chimeOn}
+              {r.guideVoice}
             </button>
             <button
               type="button"
-              data-chime="off"
-              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-3 sm:text-xs"
+              data-guide="chime"
+              class="flex-1 cursor-pointer rounded-full border border-sage bg-sage-soft px-1.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-sage-deep transition-colors sm:px-2 sm:text-xs"
             >
-              {r.chimeOff}
+              {r.guideChime}
+            </button>
+            <button
+              type="button"
+              data-guide="off"
+              class="flex-1 cursor-pointer rounded-full border border-hairline bg-linen/60 px-1.5 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate transition-colors hover:border-sage/40 sm:px-2 sm:text-xs"
+            >
+              {r.guideOff}
             </button>
           </div>
         </div>
@@ -406,6 +413,14 @@ const homeHref = getRoutePath(lang, 'home');
           </div>
         </div>
       </div>
+
+      <p
+        data-voice-fallback
+        class="mt-3 hidden border-t border-hairline/70 pt-2.5 text-center text-[11px] leading-relaxed text-mist"
+        role="status"
+      >
+        {r.voiceFallbackHint}
+      </p>
     </div>
   </div>
 
@@ -474,10 +489,19 @@ const homeHref = getRoutePath(lang, 'home');
   import {
     BODY_SCAN_ZONES,
     BREATHING_SPACE_STEPS,
+    getScanZoneClipId,
+    getSpacePromptClipId,
+    getVoiceClipUrl,
+    getVoiceClipUrlsForMode,
+    type GuidanceMode,
     type PracticeMode,
   } from '../data/mindfulness';
   import { t } from '../data/quiz';
   import { CalmAudioEngine, type SoundMode } from '../lib/audio';
+
+  interface WakeLockSentinelLike {
+    release: () => Promise<void>;
+  }
 
   const root = document.querySelector<HTMLElement>('[data-reset-app]');
   if (root) {
@@ -520,7 +544,8 @@ const homeHref = getRoutePath(lang, 'home');
     const optScanDur = root.querySelector<HTMLElement>('[data-opt-scan-dur]');
     const col2Label = root.querySelector<HTMLElement>('[data-col2-label]');
     const optBreathRhythm = root.querySelector<HTMLElement>('[data-opt-breath-rhythm]');
-    const optChime = root.querySelector<HTMLElement>('[data-opt-chime]');
+    const optGuide = root.querySelector<HTMLElement>('[data-opt-guide]');
+    const voiceFallbackEl = root.querySelector<HTMLElement>('[data-voice-fallback]');
 
     const startBtn = root.querySelector<HTMLButtonElement>('[data-start-btn]');
     const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause-btn]');
@@ -530,10 +555,11 @@ const homeHref = getRoutePath(lang, 'home');
     const durationBtns = root.querySelectorAll<HTMLButtonElement>('[data-duration]');
     const scanDurationBtns = root.querySelectorAll<HTMLButtonElement>('[data-scan-duration]');
     const rhythmBtns = root.querySelectorAll<HTMLButtonElement>('[data-rhythm]');
-    const chimeBtns = root.querySelectorAll<HTMLButtonElement>('[data-chime]');
+    const guideBtns = root.querySelectorAll<HTMLButtonElement>('[data-guide]');
     const soundBtns = root.querySelectorAll<HTMLButtonElement>('[data-sound]');
 
     const audio = new CalmAudioEngine();
+    const GUIDE_STORAGE_KEY = 'humancalm_reset_guide';
 
     type RhythmKey = 'deep' | 'gentle';
     const RHYTHMS: Record<RhythmKey, { inhale: number; hold: number; exhale: number }> = {
@@ -545,14 +571,28 @@ const homeHref = getRoutePath(lang, 'home');
     let breathDurationSec = 90;
     let scanDurationSec = 180;
     let rhythmKey: RhythmKey = 'deep';
-    let chimeEnabled = true;
+    let guidanceMode: GuidanceMode = 'chime';
+    let voiceAvailableCache = new Map<PracticeMode, boolean>();
 
+    try {
+      const savedGuide = localStorage.getItem(GUIDE_STORAGE_KEY);
+      if (savedGuide === 'voice' || savedGuide === 'chime' || savedGuide === 'off') {
+        guidanceMode = savedGuide;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    // Wall-clock timing state (accurate even if screen dims or tab goes background)
     let running = false;
     let paused = false;
-    let elapsedMs = 0;
-    let lastFrameTs = 0;
+    let accumulatedMs = 0;
+    let sessionStartEpoch = 0;
     let rafId = 0;
+    let clockInterval: number | null = null;
     let lastStageIdx = -1;
+    let lastVoiceCueKey = '';
+    let wakeLock: WakeLockSentinelLike | null = null;
 
     const ACTIVE_PILL = 'border-sage bg-sage-soft text-sage-deep';
     const IDLE_PILL = 'border-hairline bg-linen/60 text-slate hover:border-sage/40';
@@ -567,6 +607,65 @@ const homeHref = getRoutePath(lang, 'home');
         ACTIVE_PILL.split(' ').forEach((c) => btn.classList.toggle(c, active));
         IDLE_PILL.split(' ').forEach((c) => btn.classList.toggle(c, !active));
       });
+    }
+
+    setPillStates(guideBtns, 'data-guide', guidanceMode);
+
+    async function requestWakeLock() {
+      try {
+        const nav = navigator as Navigator & {
+          wakeLock?: { request: (type: 'screen') => Promise<WakeLockSentinelLike> };
+        };
+        if (nav.wakeLock && !wakeLock) {
+          wakeLock = await nav.wakeLock.request('screen');
+        }
+      } catch {
+        // Unsupported browser or low-power mode — ignore gracefully
+      }
+    }
+
+    function releaseWakeLock() {
+      if (!wakeLock) return;
+      const lock = wakeLock;
+      wakeLock = null;
+      void lock.release().catch(() => undefined);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (running && !paused && document.visibilityState === 'visible') {
+        void requestWakeLock();
+        evaluateProgress();
+      }
+    });
+
+    function getElapsedMs(): number {
+      if (!running) return 0;
+      if (paused) return accumulatedMs;
+      return accumulatedMs + Math.max(0, Date.now() - sessionStartEpoch);
+    }
+
+    function updateVoiceFallbackNotice() {
+      if (!voiceFallbackEl) return;
+      const showFallback =
+        mode !== 'breath' &&
+        guidanceMode === 'voice' &&
+        voiceAvailableCache.get(mode) === false;
+      voiceFallbackEl.classList.toggle('hidden', !showFallback);
+    }
+
+    async function probeVoiceForCurrentMode() {
+      if (mode === 'breath' || guidanceMode !== 'voice') {
+        updateVoiceFallbackNotice();
+        return;
+      }
+      if (voiceAvailableCache.has(mode)) {
+        updateVoiceFallbackNotice();
+        return;
+      }
+      const urls = getVoiceClipUrlsForMode(lang, mode);
+      const ok = await audio.preloadVoiceClips(urls);
+      voiceAvailableCache.set(mode, ok);
+      updateVoiceFallbackNotice();
     }
 
     function getActiveDurationSec(): number {
@@ -641,6 +740,7 @@ const homeHref = getRoutePath(lang, 'home');
 
     function resetVisualsToIdle() {
       lastStageIdx = -1;
+      lastVoiceCueKey = '';
       const dur = getActiveDurationSec();
       applyVisualScale(mode === 'space' ? 0.96 : 0.72);
 
@@ -722,8 +822,8 @@ const homeHref = getRoutePath(lang, 'home');
       optBreathRhythm?.classList.toggle('hidden', mode !== 'breath');
       optBreathRhythm?.classList.toggle('flex', mode === 'breath');
 
-      optChime?.classList.toggle('hidden', mode === 'breath');
-      optChime?.classList.toggle('flex', mode !== 'breath');
+      optGuide?.classList.toggle('hidden', mode === 'breath');
+      optGuide?.classList.toggle('flex', mode !== 'breath');
 
       if (col2Label) {
         col2Label.textContent = mode === 'breath' ? copy.rhythmLabel : copy.chimeLabel;
@@ -732,15 +832,30 @@ const homeHref = getRoutePath(lang, 'home');
       doneStage?.classList.add('hidden');
       resetStage?.classList.remove('hidden');
       resetVisualsToIdle();
+      updateVoiceFallbackNotice();
+    }
+
+    function stopSchedulers() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (clockInterval !== null) {
+        window.clearInterval(clockInterval);
+        clockInterval = null;
+      }
+      releaseWakeLock();
     }
 
     function finishSession(completed: boolean) {
       running = false;
       paused = false;
-      if (rafId) cancelAnimationFrame(rafId);
+      stopSchedulers();
+      audio.stopVoice();
 
       if (completed) {
-        const shouldChime = mode === 'breath' ? audio.getMode() !== 'off' : chimeEnabled;
+        const shouldChime =
+          mode === 'breath' ? audio.getMode() !== 'off' : guidanceMode !== 'off';
         if (shouldChime) {
           audio.playGentleChime(true);
         }
@@ -776,18 +891,24 @@ const homeHref = getRoutePath(lang, 'home');
       }
     }
 
-    function tick(now: number) {
-      if (!running) return;
-      if (paused) {
-        lastFrameTs = now;
-        rafId = requestAnimationFrame(tick);
-        return;
-      }
+    function triggerVoiceCue(clipId: string, afterChime: boolean) {
+      if (guidanceMode !== 'voice') return;
+      if (voiceAvailableCache.get(mode) === false) return;
 
-      const dt = Math.min(now - lastFrameTs, 120);
-      lastFrameTs = now;
-      elapsedMs += dt;
+      const url = getVoiceClipUrl(lang, clipId);
+      audio.playVoiceClip(url, {
+        delayMs: afterChime ? 1350 : 0,
+        onUnavailable: () => {
+          voiceAvailableCache.set(mode, false);
+          updateVoiceFallbackNotice();
+        },
+      });
+    }
 
+    function evaluateProgress() {
+      if (!running || paused) return;
+
+      const elapsedMs = getElapsedMs();
       const totalSec = getActiveDurationSec();
       const totalMs = totalSec * 1000;
       if (elapsedMs >= totalMs) {
@@ -838,15 +959,22 @@ const homeHref = getRoutePath(lang, 'home');
         const promptIdx = Math.min(2, Math.floor(withinStep / 20));
         const step = BREATHING_SPACE_STEPS[stepIdx];
 
-        if (stepIdx !== lastStageIdx) {
-          if (lastStageIdx >= 0 && chimeEnabled) {
+        const stageChanged = stepIdx !== lastStageIdx;
+        if (stageChanged) {
+          if (lastStageIdx >= 0 && guidanceMode !== 'off') {
             audio.playStepChime();
           }
           lastStageIdx = stepIdx;
         }
 
+        const cueKey = `space-${stepIdx}-${promptIdx}`;
+        if (cueKey !== lastVoiceCueKey) {
+          lastVoiceCueKey = cueKey;
+          triggerVoiceCue(getSpacePromptClipId(stepIdx, promptIdx), promptIdx === 0);
+        }
+
         // Hourglass visual rhythm: Wide (Acknowledge) -> Narrow Focus (Gather) -> Re-expand Wide (Expand)
-        const breathWave = Math.sin((elapsedSec / 8) * Math.PI * 2); // ~8s gentle natural breath
+        const breathWave = Math.sin((elapsedSec / 8) * Math.PI * 2);
         let scale = 0.98;
         if (stepIdx === 0) {
           scale = 1.01 + breathWave * 0.045;
@@ -874,29 +1002,43 @@ const homeHref = getRoutePath(lang, 'home');
         const zoneIdx = Math.min(BODY_SCAN_ZONES.length - 1, Math.floor(elapsedSec / zoneDur));
 
         if (zoneIdx !== lastStageIdx) {
-          if (lastStageIdx >= 0 && chimeEnabled) {
+          if (lastStageIdx >= 0 && guidanceMode !== 'off') {
             audio.playStepChime();
           }
           lastStageIdx = zoneIdx;
         }
 
+        const cueKey = `scan-${zoneIdx}`;
+        if (cueKey !== lastVoiceCueKey) {
+          lastVoiceCueKey = cueKey;
+          triggerVoiceCue(getScanZoneClipId(zoneIdx), true);
+        }
+
         renderScanZone(zoneIdx, remainingSec);
       }
+    }
 
-      rafId = requestAnimationFrame(tick);
+    function visualFrame() {
+      if (!running) return;
+      evaluateProgress();
+      rafId = requestAnimationFrame(visualFrame);
     }
 
     function startSession() {
       doneStage?.classList.add('hidden');
       resetStage?.classList.remove('hidden');
 
-      elapsedMs = 0;
+      accumulatedMs = 0;
+      sessionStartEpoch = Date.now();
       lastStageIdx = -1;
+      lastVoiceCueKey = '';
       running = true;
       paused = false;
-      lastFrameTs = performance.now();
 
-      if (mode !== 'breath' && chimeEnabled) {
+      if (mode !== 'breath' && guidanceMode === 'voice') {
+        void probeVoiceForCurrentMode();
+      }
+      if (mode !== 'breath' && guidanceMode !== 'off') {
         audio.playStepChime();
       }
 
@@ -905,7 +1047,11 @@ const homeHref = getRoutePath(lang, 'home');
       stopBtn?.classList.remove('hidden');
       if (pauseBtn) pauseBtn.textContent = copy.pauseBtn;
 
-      rafId = requestAnimationFrame(tick);
+      void requestWakeLock();
+      evaluateProgress();
+      // Background-safe interval ensures chimes, voice cues, and completion fire on time even if rAF throttles
+      clockInterval = window.setInterval(evaluateProgress, 250);
+      rafId = requestAnimationFrame(visualFrame);
     }
 
     tabBtns.forEach((btn) => {
@@ -920,7 +1066,17 @@ const homeHref = getRoutePath(lang, 'home');
 
     pauseBtn?.addEventListener('click', () => {
       if (!running) return;
-      paused = !paused;
+      if (!paused) {
+        accumulatedMs = getElapsedMs();
+        paused = true;
+        audio.stopVoice();
+        releaseWakeLock();
+      } else {
+        sessionStartEpoch = Date.now();
+        paused = false;
+        void requestWakeLock();
+        evaluateProgress();
+      }
       if (pauseBtn) {
         pauseBtn.textContent = paused ? copy.resumeBtn : copy.pauseBtn;
       }
@@ -960,10 +1116,23 @@ const homeHref = getRoutePath(lang, 'home');
       });
     });
 
-    chimeBtns.forEach((btn) => {
+    guideBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        chimeEnabled = btn.dataset.chime !== 'off';
-        setPillStates(chimeBtns, 'data-chime', chimeEnabled ? 'on' : 'off');
+        const next = btn.dataset.guide;
+        if (next !== 'voice' && next !== 'chime' && next !== 'off') return;
+        guidanceMode = next;
+        setPillStates(guideBtns, 'data-guide', guidanceMode);
+        try {
+          localStorage.setItem(GUIDE_STORAGE_KEY, guidanceMode);
+        } catch {
+          // Ignore storage errors
+        }
+        if (guidanceMode !== 'voice') {
+          audio.stopVoice();
+          updateVoiceFallbackNotice();
+        } else {
+          void probeVoiceForCurrentMode();
+        }
       });
     });
 
@@ -976,6 +1145,7 @@ const homeHref = getRoutePath(lang, 'home');
     });
 
     window.addEventListener('beforeunload', () => {
+      stopSchedulers();
       audio.stop();
     });
 

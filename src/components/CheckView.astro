@@ -208,6 +208,64 @@ const resetHref = getRoutePath(lang, 'reset');
       <ol class="mt-6 space-y-3.5" data-actions-list></ol>
     </div>
   </section>
+
+  {/* Mobile / WeChat Friendly Card Preview Modal (Long-Press to Save Fallback) */}
+  <div
+    data-card-modal
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 p-4 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby={`card-modal-title-${lang}`}
+  >
+    <div class="editorial-card flex max-h-[92dvh] w-full max-w-sm flex-col overflow-hidden rounded-3xl p-5">
+      <div class="flex items-center justify-between gap-2">
+        <h3
+          id={`card-modal-title-${lang}`}
+          class="font-editorial text-lg font-medium text-ink"
+        >
+          {c.cardModalTitle}
+        </h3>
+        <button
+          type="button"
+          data-card-modal-close
+          aria-label={c.cardModalClose}
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-linen/80 text-sm text-slate transition-colors hover:text-ink"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p class="mt-1.5 text-xs leading-relaxed text-slate">
+        {c.cardModalHint}
+      </p>
+
+      <div class="mt-3 flex-1 overflow-auto rounded-2xl border border-hairline bg-linen p-1.5">
+        <img
+          data-card-modal-img
+          src=""
+          alt={c.cardModalTitle}
+          class="mx-auto h-auto w-full rounded-xl"
+        />
+      </div>
+
+      <div class="mt-4 flex items-center gap-2.5">
+        <button
+          type="button"
+          data-card-modal-download
+          class="calm-btn-primary flex-1 cursor-pointer rounded-full px-5 py-2.5 text-xs font-medium"
+        >
+          {c.cardModalDownload}
+        </button>
+        <button
+          type="button"
+          data-card-modal-close
+          class="calm-btn-secondary cursor-pointer rounded-full px-4 py-2.5 text-xs font-medium text-slate"
+        >
+          {c.cardModalClose}
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -247,6 +305,67 @@ const resetHref = getRoutePath(lang, 'reset');
     const downloadBtn = root.querySelector<HTMLButtonElement>('[data-download-card]');
     const downloadLabel = root.querySelector<HTMLElement>('[data-download-label]');
     const retakeBtn = root.querySelector<HTMLButtonElement>('[data-retake-btn]');
+    const cardModal = root.querySelector<HTMLElement>('[data-card-modal]');
+    const cardModalImg = root.querySelector<HTMLImageElement>('[data-card-modal-img]');
+    const cardModalDownload = root.querySelector<HTMLButtonElement>('[data-card-modal-download]');
+    const cardModalCloses = root.querySelectorAll<HTMLButtonElement>('[data-card-modal-close]');
+
+    let latestCardDataUrl = '';
+    let latestCardFilename = 'humancalm-radar.png';
+
+    function triggerAnchorDownload(dataUrl: string, filename: string) {
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    function openCardModal(dataUrl: string, filename: string) {
+      latestCardDataUrl = dataUrl;
+      latestCardFilename = filename;
+      if (cardModalImg) cardModalImg.src = dataUrl;
+      cardModal?.classList.remove('hidden');
+      cardModal?.classList.add('flex');
+    }
+
+    function closeCardModal() {
+      cardModal?.classList.add('hidden');
+      cardModal?.classList.remove('flex');
+    }
+
+    cardModalCloses.forEach((btn) => btn.addEventListener('click', closeCardModal));
+    cardModal?.addEventListener('click', (e) => {
+      if (e.target === cardModal) closeCardModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && cardModal && !cardModal.classList.contains('hidden')) {
+        closeCardModal();
+      }
+    });
+
+    cardModalDownload?.addEventListener('click', async () => {
+      if (!latestCardDataUrl) return;
+      // Try native Web Share with file on mobile browsers when available
+      try {
+        if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+          const res = await fetch(latestCardDataUrl);
+          const blob = await res.blob();
+          const file = new File([blob], latestCardFilename, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: copy.cardModalTitle,
+            });
+            return;
+          }
+        }
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+      }
+      triggerAnchorDownload(latestCardDataUrl, latestCardFilename);
+    });
 
     let currentIndex = 0;
     const answers: (number | null)[] = Array(QUIZ_QUESTIONS.length).fill(null);
@@ -459,12 +578,19 @@ const resetHref = getRoutePath(lang, 'reset');
 
       try {
         const dataUrl = await renderShareCardPng(latestResult, lang);
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = `humancalm-${latestResult.archetype.key}-${lang}.png`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+        const filename = `humancalm-${latestResult.archetype.key}-${lang}.png`;
+
+        const ua = navigator.userAgent || '';
+        const isMobileOrInApp =
+          window.matchMedia('(pointer: coarse)').matches ||
+          /MicroMessenger|iPhone|iPad|iPod|Android/i.test(ua);
+
+        if (isMobileOrInApp) {
+          // Mobile / WeChat / iOS Safari: preview modal ensures reliable long-press save + native share
+          openCardModal(dataUrl, filename);
+        } else {
+          triggerAnchorDownload(dataUrl, filename);
+        }
 
         downloadLabel.textContent = copy.savedCardBtn;
         window.setTimeout(() => {

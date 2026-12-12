@@ -125,18 +125,3 @@ const navItems: { key: RouteKey; label: string; href: string }[] = [
     </nav>
   </div>
 </header>
-
-<script>
-  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const target = el.dataset.langSwitch;
-      if (target) {
-        try {
-          localStorage.setItem('humancalm_lang', target);
-        } catch {
-          // Ignore storage restrictions
-        }
-      }
-    });
-  });
-</script>

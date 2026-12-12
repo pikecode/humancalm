@@ -1,6 +1,38 @@
+import type { Lang } from './i18n';
 import type { BilingualText } from './quiz';
 
 export type PracticeMode = 'breath' | 'space' | 'scan';
+
+export type GuidanceMode = 'voice' | 'chime' | 'off';
+
+export function getVoiceClipUrl(lang: Lang, clipId: string): string {
+  return `/audio/voice/${lang}/${clipId}.mp3`;
+}
+
+export function getSpacePromptClipId(stepIdx: number, promptIdx: number): string {
+  return `space-${stepIdx + 1}-${promptIdx + 1}`;
+}
+
+export function getScanZoneClipId(zoneIdx: number): string {
+  const zone = BODY_SCAN_ZONES[zoneIdx];
+  return zone ? `scan-${zone.id}` : 'scan-head';
+}
+
+export function getVoiceClipUrlsForMode(lang: Lang, mode: PracticeMode): string[] {
+  if (mode === 'space') {
+    const ids: string[] = [];
+    BREATHING_SPACE_STEPS.forEach((_, sIdx) => {
+      [0, 1, 2].forEach((pIdx) => {
+        ids.push(getSpacePromptClipId(sIdx, pIdx));
+      });
+    });
+    return ids.map((id) => getVoiceClipUrl(lang, id));
+  }
+  if (mode === 'scan') {
+    return BODY_SCAN_ZONES.map((z) => getVoiceClipUrl(lang, `scan-${z.id}`));
+  }
+  return [];
+}
 
 export interface BreathingSpaceStep {
   id: 'acknowledge' | 'gather' | 'expand';
