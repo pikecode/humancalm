@@ -235,7 +235,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           <button
             type="button"
             data-timer-reset
-            class="calm-btn-secondary inline-flex h-12 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-slate hover:border-clay/45 hover:text-[#946B4C] active:scale-[0.98]"
+            class="calm-btn-secondary hidden h-12 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-slate hover:border-clay/45 hover:text-[#946B4C] active:scale-[0.98]"
           >
             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
@@ -898,6 +898,10 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           state === 'running'
             ? 'inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-sage/30 bg-sage-soft/85 px-5 text-sm font-medium text-sage-deep transition-all duration-200 hover:border-sage/55 hover:bg-sage-soft active:scale-[0.98]'
             : 'calm-btn-primary inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent px-5 text-sm font-medium active:scale-[0.98]';
+      }
+      if (timerResetBtn) {
+        timerResetBtn.classList.toggle('hidden', state !== 'paused');
+        timerResetBtn.classList.toggle('inline-flex', state === 'paused');
       }
     }
 
