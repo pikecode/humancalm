@@ -869,6 +869,44 @@ export class CalmSoundMixer {
     }
   }
 
+  public playBreathPhaseChime(phase: 'inhale' | 'hold' | 'exhale'): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const trigger = () => {
+      const now = ctx.currentTime;
+      const spec =
+        phase === 'inhale'
+          ? { freq: 392.0, overtone: 784.0, amp: 0.1, dur: 1.5 } // G4 gentle lift
+          : phase === 'hold'
+            ? { freq: 493.88, overtone: 987.77, amp: 0.075, dur: 1.3 } // B4 light suspension
+            : { freq: 329.63, overtone: 659.25, amp: 0.1, dur: 1.9 }; // E4 grounding release
+
+      [
+        { f: spec.freq, a: spec.amp, d: spec.dur },
+        { f: spec.overtone, a: spec.amp * 0.2, d: spec.dur * 0.6 },
+      ].forEach(({ f, a, d }) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(a, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+        osc.connect(g);
+        g.connect(this.limiter ?? ctx.destination);
+        osc.start(now);
+        osc.stop(now + d + 0.08);
+      });
+    };
+
+    if (ctx.state === 'suspended') {
+      void ctx.resume().then(trigger);
+    } else {
+      trigger();
+    }
+  }
+
   public playBellChime(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -944,6 +982,10 @@ export class CalmAudioEngine {
 
   public playStepChime(): void {
     this.mixer.playStepChime();
+  }
+
+  public playBreathPhaseChime(phase: 'inhale' | 'hold' | 'exhale'): void {
+    this.mixer.playBreathPhaseChime(phase);
   }
 
   public playGentleChime(force = false): void {

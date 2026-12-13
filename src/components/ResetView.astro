@@ -339,10 +339,10 @@ const homeHref = getRoutePath(lang, 'home');
       </button>
 
       <div data-settings-body class="mt-3.5 hidden border-t border-hairline/70 pt-3.5 sm:mt-0 sm:block sm:border-t-0 sm:pt-0">
-      <div class="grid grid-cols-2 gap-4 text-left sm:gap-6">
+      <div data-top-settings-grid class="grid grid-cols-2 gap-4 text-left sm:grid-cols-3 sm:gap-5">
         {/* Column 1: Duration (Breath: 90s/3m | Space: 3m fixed | Scan: 3m/5m) */}
         <div>
-          <p class="text-xs font-medium tracking-wider text-mist uppercase">
+          <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
             {r.durationLabel}
           </p>
 
@@ -390,9 +390,9 @@ const homeHref = getRoutePath(lang, 'home');
           </div>
         </div>
 
-        {/* Column 2: Rhythm (for Breath) OR Singing Bowl Chime Toggle (for Space & Scan) */}
-        <div>
-          <p data-col2-label class="text-[11px] font-medium tracking-wider text-mist uppercase">
+        {/* Column 2: Rhythm (visible in Breath mode) */}
+        <div data-col-rhythm>
+          <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
             {r.rhythmLabel}
           </p>
 
@@ -413,9 +413,14 @@ const homeHref = getRoutePath(lang, 'home');
               {r.rhythms.gentle}
             </button>
           </div>
+        </div>
 
-          {/* Guidance Selector for Space & Body Scan (Voice / Bowl Chime / Silent) */}
-          <div data-opt-guide class="mt-2 hidden gap-1 sm:mt-2.5 sm:gap-1.5" role="group" aria-label={r.chimeLabel}>
+        {/* Column 3: Guidance Selector (Voice / Bowl Chime / Silent — available across all 3 modes) */}
+        <div data-col-guide class="col-span-2 sm:col-span-1">
+          <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
+            {r.chimeLabel}
+          </p>
+          <div data-opt-guide class="mt-2 flex gap-1 sm:mt-2.5 sm:gap-1.5" role="group" aria-label={r.chimeLabel}>
             <button
               type="button"
               data-guide="voice"
@@ -441,7 +446,7 @@ const homeHref = getRoutePath(lang, 'home');
         </div>
 
         {/* Row 2: Ambient Soundscape (8 clean options: 2x4 mobile, 8x1 desktop) */}
-        <div class="col-span-2 border-t border-hairline/70 pt-3.5">
+        <div data-col-sound class="col-span-2 border-t border-hairline/70 pt-3.5 sm:col-span-3">
           <p class="text-[11px] font-medium tracking-wider text-mist uppercase">
             {r.soundLabel}
           </p>
@@ -631,11 +636,13 @@ const homeHref = getRoutePath(lang, 'home');
     BODY_SCAN_ZONES,
     BREATHING_SPACE_STEPS,
     VOICE_OPTIONS,
+    getBreathPhaseClipId,
     getDefaultVoiceId,
     getScanZoneClipId,
     getSpacePromptClipId,
     getVoiceClipUrl,
     getVoiceClipUrlsForMode,
+    type BreathPhase,
     type GuidanceMode,
     type PracticeMode,
   } from '../data/mindfulness';
@@ -682,12 +689,13 @@ const homeHref = getRoutePath(lang, 'home');
     const scanDots = root.querySelectorAll<SVGCircleElement>('[data-scan-dot]');
     const scanBars = root.querySelectorAll<HTMLElement>('[data-scan-bar]');
 
+    const topSettingsGrid = root.querySelector<HTMLElement>('[data-top-settings-grid]');
+    const colRhythm = root.querySelector<HTMLElement>('[data-col-rhythm]');
+    const colGuide = root.querySelector<HTMLElement>('[data-col-guide]');
+    const colSound = root.querySelector<HTMLElement>('[data-col-sound]');
     const optBreathDur = root.querySelector<HTMLElement>('[data-opt-breath-dur]');
     const optSpaceDur = root.querySelector<HTMLElement>('[data-opt-space-dur]');
     const optScanDur = root.querySelector<HTMLElement>('[data-opt-scan-dur]');
-    const col2Label = root.querySelector<HTMLElement>('[data-col2-label]');
-    const optBreathRhythm = root.querySelector<HTMLElement>('[data-opt-breath-rhythm]');
-    const optGuide = root.querySelector<HTMLElement>('[data-opt-guide]');
     const voiceRowEl = root.querySelector<HTMLElement>('[data-voice-row]');
     const voiceFallbackEl = root.querySelector<HTMLElement>('[data-voice-fallback]');
 
@@ -818,7 +826,7 @@ const homeHref = getRoutePath(lang, 'home');
     }
 
     function syncVoiceRowVisibility() {
-      const showVoiceRow = mode !== 'breath' && guidanceMode === 'voice';
+      const showVoiceRow = guidanceMode === 'voice';
       voiceRowEl?.classList.toggle('hidden', !showVoiceRow);
       voiceRowEl?.classList.toggle('flex', showVoiceRow);
     }
@@ -827,14 +835,13 @@ const homeHref = getRoutePath(lang, 'home');
       syncVoiceRowVisibility();
       if (!voiceFallbackEl) return;
       const showFallback =
-        mode !== 'breath' &&
         guidanceMode === 'voice' &&
         voiceAvailableCache.get(voiceCacheKey()) === false;
       voiceFallbackEl.classList.toggle('hidden', !showFallback);
     }
 
     async function probeVoiceForCurrentMode() {
-      if (mode === 'breath' || guidanceMode !== 'voice') {
+      if (guidanceMode !== 'voice') {
         updateVoiceFallbackNotice();
         return;
       }
@@ -933,20 +940,21 @@ const homeHref = getRoutePath(lang, 'home');
               ? copy.durations.long
               : copy.durations.deep;
 
-      const col2Text =
-        mode === 'breath'
-          ? rhythmKey === 'deep'
-            ? copy.rhythms.deep
-            : copy.rhythms.gentle
-          : guidanceMode === 'voice'
-            ? copy.guideVoice
-            : guidanceMode === 'chime'
-              ? copy.guideChime
-              : copy.guideOff;
+      const guideText =
+        guidanceMode === 'voice'
+          ? copy.guideVoice
+          : guidanceMode === 'chime'
+            ? copy.guideChime
+            : copy.guideOff;
 
       const soundKey = audio.getMode();
       const soundText = copy.sounds[soundKey] ?? copy.sounds.off;
-      settingsSummaryEl.textContent = `${durText} · ${col2Text} · ${soundText}`;
+      if (mode === 'breath') {
+        const rhythmText = rhythmKey === 'deep' ? copy.rhythms.deep : copy.rhythms.gentle;
+        settingsSummaryEl.textContent = `${durText} · ${rhythmText} · ${guideText} · ${soundText}`;
+      } else {
+        settingsSummaryEl.textContent = `${durText} · ${guideText} · ${soundText}`;
+      }
     }
 
     mobileSettingsToggle?.addEventListener('click', () => {
@@ -1050,23 +1058,22 @@ const homeHref = getRoutePath(lang, 'home');
       spacePromptBox?.classList.toggle('hidden', !isSpace);
 
       // Toggle Settings Controls
-      optBreathDur?.classList.toggle('hidden', mode !== 'breath');
-      optBreathDur?.classList.toggle('flex', mode === 'breath');
+      const isBreath = mode === 'breath';
+      optBreathDur?.classList.toggle('hidden', !isBreath);
+      optBreathDur?.classList.toggle('flex', isBreath);
 
       optSpaceDur?.classList.toggle('hidden', !isSpace);
 
       optScanDur?.classList.toggle('hidden', !isScan);
       optScanDur?.classList.toggle('flex', isScan);
 
-      optBreathRhythm?.classList.toggle('hidden', mode !== 'breath');
-      optBreathRhythm?.classList.toggle('flex', mode === 'breath');
-
-      optGuide?.classList.toggle('hidden', mode === 'breath');
-      optGuide?.classList.toggle('flex', mode !== 'breath');
-
-      if (col2Label) {
-        col2Label.textContent = mode === 'breath' ? copy.rhythmLabel : copy.chimeLabel;
-      }
+      colRhythm?.classList.toggle('hidden', !isBreath);
+      topSettingsGrid?.classList.toggle('sm:grid-cols-3', isBreath);
+      topSettingsGrid?.classList.toggle('sm:grid-cols-2', !isBreath);
+      colGuide?.classList.toggle('col-span-2', isBreath);
+      colGuide?.classList.toggle('sm:col-span-1', isBreath);
+      colSound?.classList.toggle('sm:col-span-3', isBreath);
+      colSound?.classList.toggle('sm:col-span-2', !isBreath);
 
       doneStage?.classList.add('hidden');
       resetStage?.classList.remove('hidden');
@@ -1121,9 +1128,7 @@ const homeHref = getRoutePath(lang, 'home');
       audio.stopVoice();
 
       if (completed) {
-        const shouldChime =
-          mode === 'breath' ? audio.getMode() !== 'off' : guidanceMode !== 'off';
-        if (shouldChime) {
+        if (guidanceMode !== 'off') {
           audio.playGentleChime(true);
         }
       }
@@ -1231,23 +1236,41 @@ const homeHref = getRoutePath(lang, 'home');
         const cycleNum = Math.floor(elapsedSec / cycleSec) + 1;
 
         let scale = 0.72;
+        let phaseKey: BreathPhase = 'inhale';
         let phaseText: string = copy.phases.inhale;
         let phaseRemaining = inhale;
 
         if (cyclePos < inhale) {
           scale = 0.72 + easeInOutSine(cyclePos / inhale) * 0.36;
+          phaseKey = 'inhale';
           phaseText = copy.phases.inhale;
           phaseRemaining = Math.ceil(inhale - cyclePos);
         } else if (cyclePos < inhale + hold) {
           const holdPos = (cyclePos - inhale) / hold;
           scale = 1.08 + Math.sin(holdPos * Math.PI) * 0.02;
+          phaseKey = 'hold';
           phaseText = copy.phases.hold;
           phaseRemaining = Math.ceil(inhale + hold - cyclePos);
         } else {
           const exhalePos = (cyclePos - inhale - hold) / exhale;
           scale = 1.08 - easeInOutSine(exhalePos) * 0.36;
+          phaseKey = 'exhale';
           phaseText = copy.phases.exhale;
           phaseRemaining = Math.ceil(cycleSec - cyclePos);
+        }
+
+        const cueKey = `breath-${cycleNum}-${phaseKey}`;
+        if (cueKey !== lastVoiceCueKey) {
+          lastVoiceCueKey = cueKey;
+          if (guidanceMode === 'voice') {
+            if (voiceAvailableCache.get(voiceCacheKey()) === false) {
+              audio.playBreathPhaseChime(phaseKey);
+            } else {
+              triggerVoiceCue(getBreathPhaseClipId(phaseKey), false);
+            }
+          } else if (guidanceMode === 'chime') {
+            audio.playBreathPhaseChime(phaseKey);
+          }
         }
 
         applyVisualScale(scale);
@@ -1348,7 +1371,7 @@ const homeHref = getRoutePath(lang, 'home');
       running = true;
       paused = false;
 
-      if (mode !== 'breath' && guidanceMode === 'voice') {
+      if (guidanceMode === 'voice') {
         void probeVoiceForCurrentMode();
       }
       if (mode !== 'breath' && guidanceMode !== 'off') {
@@ -1478,8 +1501,9 @@ const homeHref = getRoutePath(lang, 'home');
         void probeVoiceForCurrentMode();
 
         // Gentle instant preview when idle so users can feel the voice timbre right away
-        if (!running && mode !== 'breath') {
-          const previewClip = mode === 'scan' ? 'scan-head' : 'space-1-1';
+        if (!running) {
+          const previewClip =
+            mode === 'breath' ? 'breath-inhale' : mode === 'scan' ? 'scan-head' : 'space-1-1';
           const url = getVoiceClipUrl(lang, previewClip, selectedVoiceId);
           audio.playVoiceClip(url, { delayMs: 0 });
         }

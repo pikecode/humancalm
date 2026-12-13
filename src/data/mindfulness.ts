@@ -3,6 +3,8 @@ import type { BilingualText } from './quiz';
 
 export type PracticeMode = 'breath' | 'space' | 'scan';
 
+export type BreathPhase = 'inhale' | 'hold' | 'exhale';
+
 export type GuidanceMode = 'voice' | 'chime' | 'off';
 
 export interface VoiceOption {
@@ -26,7 +28,7 @@ export function getDefaultVoiceId(lang: Lang): string {
   return VOICE_OPTIONS[lang][0].id;
 }
 
-const VOICE_PACK_VERSION = '8';
+const VOICE_PACK_VERSION = '9';
 
 export function getVoiceClipUrl(
   lang: Lang,
@@ -35,6 +37,10 @@ export function getVoiceClipUrl(
 ): string {
   const safeVoice = voiceId || getDefaultVoiceId(lang);
   return `/audio/voice/${lang}/${safeVoice}/${clipId}.mp3?v=${VOICE_PACK_VERSION}`;
+}
+
+export function getBreathPhaseClipId(phase: BreathPhase): string {
+  return `breath-${phase}`;
 }
 
 export function getSpacePromptClipId(stepIdx: number, promptIdx: number): string {
@@ -51,6 +57,10 @@ export function getVoiceClipUrlsForMode(
   mode: PracticeMode,
   voiceId?: string
 ): string[] {
+  if (mode === 'breath') {
+    const phases: BreathPhase[] = ['inhale', 'hold', 'exhale'];
+    return phases.map((p) => getVoiceClipUrl(lang, getBreathPhaseClipId(p), voiceId));
+  }
   if (mode === 'space') {
     const ids: string[] = [];
     BREATHING_SPACE_STEPS.forEach((_, sIdx) => {
