@@ -1,4 +1,4 @@
-const CACHE_NAME = 'humancalm-v14';
+const CACHE_NAME = 'humancalm-v15';
 const CORE_ROUTES = [
   '/',
   '/reset',
