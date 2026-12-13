@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SoundLandingView from '../../components/SoundLandingView.astro';
+import { t } from '../../data/quiz';
+import {
+  SOUND_LANDING_SCENES,
+  getSoundScenePath,
+  type SoundLandingScene,
+} from '../../data/sounds';
+
+export function getStaticPaths() {
+  return SOUND_LANDING_SCENES.map((scene) => ({
+    params: { scene: scene.slug },
+    props: { scene },
+  }));
+}
+
+interface Props {
+  scene: SoundLandingScene;
+}
+
+const { scene } = Astro.props;
+const enPath = getSoundScenePath('en', scene.slug);
+const zhPath = getSoundScenePath('zh', scene.slug);
+---
+
+<BaseLayout
+  lang="en"
+  route="home"
+  seoOverride={{
+    title: t(scene.metaTitle, 'en'),
+    description: t(scene.metaDescription, 'en'),
+    canonicalPath: enPath,
+    enPath,
+    zhPath,
+  }}
+>
+  <SoundLandingView lang="en" scene={scene} />
+</BaseLayout>

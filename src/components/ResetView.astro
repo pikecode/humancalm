@@ -25,6 +25,15 @@ const homeHref = getRoutePath(lang, 'home');
 >
   {/* Active / Ready Stage */}
   <div class="w-full text-center" data-reset-stage>
+    {/* Quiet Gift Banner (revealed only when opened via ?gift=1) */}
+    <p
+      data-gift-banner
+      class="calm-reveal mx-auto mb-4 hidden max-w-lg rounded-2xl border border-sage/20 bg-sage-soft/70 px-4 py-2.5 text-xs leading-relaxed text-sage-deep sm:mb-5 sm:text-sm"
+      role="status"
+    >
+      {r.giftBanner}
+    </p>
+
     {/* Top 3-Mode Practice Switcher (quiet editorial underline tabs — visually distinct from primary pill nav) */}
     <div
       class="calm-reveal mx-auto grid max-w-md grid-cols-3 border-b border-hairline/80"
@@ -591,7 +600,17 @@ const homeHref = getRoutePath(lang, 'home');
       </a>
     </div>
 
-    <div class="mt-5 flex flex-wrap items-center justify-center gap-4">
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+      <button
+        type="button"
+        data-gift-btn
+        class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-sage/35 bg-sage-soft/65 px-3.5 py-1.5 text-xs font-medium text-sage-deep transition-colors hover:border-sage hover:bg-sage-soft"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+        </svg>
+        <span data-gift-label>{r.giftBtn}</span>
+      </button>
       <button
         type="button"
         data-done-mute-ambient
@@ -684,7 +703,13 @@ const homeHref = getRoutePath(lang, 'home');
     const settingsSummaryEl = root.querySelector<HTMLElement>('[data-settings-summary]');
     const settingsBodyEl = root.querySelector<HTMLElement>('[data-settings-body]');
     const doneMuteAmbientBtn = root.querySelector<HTMLButtonElement>('[data-done-mute-ambient]');
+    const giftBannerEl = root.querySelector<HTMLElement>('[data-gift-banner]');
+    const giftBtn = root.querySelector<HTMLButtonElement>('[data-gift-btn]');
+    const giftLabelEl = root.querySelector<HTMLElement>('[data-gift-label]');
     const againBtn = root.querySelector<HTMLButtonElement>('[data-again-btn]');
+    const baseTitle = document.title;
+    let pendingGiftedSound: SoundMode | null = null;
+    let giftResetTimer: number | null = null;
 
     const durationBtns = root.querySelectorAll<HTMLButtonElement>('[data-duration]');
     const scanDurationBtns = root.querySelectorAll<HTMLButtonElement>('[data-scan-duration]');
@@ -1084,6 +1109,9 @@ const homeHref = getRoutePath(lang, 'home');
       stopBtn?.classList.toggle('hidden', !(running && paused));
       settingsCard?.classList.toggle('opacity-60', isPlaying);
       settingsCard?.classList.toggle('hover:opacity-100', isPlaying);
+      if (!isPlaying) {
+        document.title = baseTitle;
+      }
     }
 
     function finishSession(completed: boolean) {
@@ -1134,6 +1162,38 @@ const homeHref = getRoutePath(lang, 'home');
       doneMuteAmbientBtn.classList.add('hidden');
     });
 
+    giftBtn?.addEventListener('click', async () => {
+      const currentSound = audio.getMode();
+      const params = new URLSearchParams();
+      params.set('gift', '1');
+      params.set('mode', mode);
+      if (currentSound !== 'off') {
+        params.set('sound', currentSound);
+      }
+      const giftUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(giftUrl);
+        } else {
+          const temp = document.createElement('input');
+          temp.value = giftUrl;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          temp.remove();
+        }
+        if (giftLabelEl) {
+          giftLabelEl.textContent = copy.giftCopied;
+          if (giftResetTimer) window.clearTimeout(giftResetTimer);
+          giftResetTimer = window.setTimeout(() => {
+            if (giftLabelEl) giftLabelEl.textContent = copy.giftBtn;
+          }, 2400);
+        }
+      } catch {
+        // Fallback silently if clipboard unavailable
+      }
+    });
+
     function triggerVoiceCue(clipId: string, afterChime: boolean) {
       if (guidanceMode !== 'voice') return;
       const key = voiceCacheKey();
@@ -1162,6 +1222,7 @@ const homeHref = getRoutePath(lang, 'home');
 
       const elapsedSec = elapsedMs / 1000;
       const remainingSec = (totalMs - elapsedMs) / 1000;
+      document.title = `${formatTime(remainingSec)} · HumanCalm`;
 
       if (mode === 'breath') {
         const { inhale, hold, exhale } = RHYTHMS[rhythmKey];
@@ -1270,6 +1331,10 @@ const homeHref = getRoutePath(lang, 'home');
 
     function startSession() {
       audio.stopVoice();
+      if (pendingGiftedSound && pendingGiftedSound !== 'off' && audio.getMode() === 'off') {
+        audio.setMode(pendingGiftedSound);
+        pendingGiftedSound = null;
+      }
       doneStage?.classList.add('hidden');
       resetStage?.classList.remove('hidden');
       outerRing?.classList.remove('ambient-orb');
@@ -1424,6 +1489,7 @@ const homeHref = getRoutePath(lang, 'home');
     soundBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const sMode = (btn.dataset.sound || 'off') as SoundMode;
+        pendingGiftedSound = null;
         setPillStates(soundBtns, 'data-sound', sMode);
         audio.setMode(sMode);
         syncSettingsSummary();
@@ -1431,16 +1497,33 @@ const homeHref = getRoutePath(lang, 'home');
     });
 
     window.addEventListener('beforeunload', () => {
+      document.title = baseTitle;
       stopSchedulers();
       audio.stop();
     });
 
-    // Support direct deep links like /reset?mode=space or /zh/reset?mode=scan
-    const paramMode = new URLSearchParams(window.location.search).get('mode');
+    // Support direct deep links like /reset?mode=space or gifted links /reset?gift=1&mode=space&sound=temple
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramMode = urlParams.get('mode');
+    const paramGift = urlParams.get('gift');
+    const paramSound = urlParams.get('sound') as SoundMode | null;
+    const validSounds: SoundMode[] = ['off', 'rain', 'wind', 'ocean', 'stream', 'temple', 'fire', 'pink'];
+
+    if (paramGift === '1') {
+      giftBannerEl?.classList.remove('hidden');
+    }
+    if (paramSound && validSounds.includes(paramSound) && paramSound !== 'off') {
+      pendingGiftedSound = paramSound;
+      setPillStates(soundBtns, 'data-sound', paramSound);
+    }
+
     if (paramMode === 'space' || paramMode === 'scan' || paramMode === 'breath') {
       switchMode(paramMode);
+    } else if (paramGift === '1') {
+      switchMode('space');
     } else {
       switchMode('breath');
     }
+    syncSettingsSummary();
   }
 </script>

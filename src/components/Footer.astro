@@ -1,5 +1,7 @@
 ---
 import { SITE_COPY, getRoutePath, type Lang } from '../data/i18n';
+import { t } from '../data/quiz';
+import { SOUND_LANDING_SCENES, getSoundScenePath } from '../data/sounds';
 
 interface Props {
   lang: Lang;
@@ -25,19 +27,31 @@ const copy = SITE_COPY[lang];
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate">
-        <a href={getRoutePath(lang, 'home')} class="transition-colors hover:text-ink">
-          {copy.nav.home}
-        </a>
-        <a href={getRoutePath(lang, 'reset')} class="transition-colors hover:text-ink">
-          {copy.nav.reset}
-        </a>
-        <a href={getRoutePath(lang, 'check')} class="transition-colors hover:text-ink">
-          {copy.nav.check}
-        </a>
-        <a href={getRoutePath(lang, 'ignore')} class="transition-colors hover:text-ink">
-          {copy.nav.ignore}
-        </a>
+      <div class="flex flex-col items-start gap-3 sm:items-end">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate">
+          <a href={getRoutePath(lang, 'home')} class="transition-colors hover:text-ink">
+            {copy.nav.home}
+          </a>
+          <a href={getRoutePath(lang, 'reset')} class="transition-colors hover:text-ink">
+            {copy.nav.reset}
+          </a>
+          <a href={getRoutePath(lang, 'check')} class="transition-colors hover:text-ink">
+            {copy.nav.check}
+          </a>
+          <a href={getRoutePath(lang, 'ignore')} class="transition-colors hover:text-ink">
+            {copy.nav.ignore}
+          </a>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-mist">
+          {SOUND_LANDING_SCENES.map((scene) => (
+            <a
+              href={getSoundScenePath(lang, scene.slug)}
+              class="transition-colors hover:text-sage-deep"
+            >
+              {t(scene.shortLabel, lang)}
+            </a>
+          ))}
+        </div>
       </div>
     </div>
 

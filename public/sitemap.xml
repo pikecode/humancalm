@@ -49,4 +49,52 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://humancalm.com/zh/ignore"/>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://humancalm.com/sounds/rain</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humancalm.com/sounds/rain"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://humancalm.com/zh/sounds/rain"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humancalm.com/zh/sounds/rain</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humancalm.com/sounds/rain"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://humancalm.com/zh/sounds/rain"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humancalm.com/sounds/temple</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humancalm.com/sounds/temple"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://humancalm.com/zh/sounds/temple"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humancalm.com/zh/sounds/temple</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humancalm.com/sounds/temple"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://humancalm.com/zh/sounds/temple"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humancalm.com/sounds/ocean</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humancalm.com/sounds/ocean"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://humancalm.com/zh/sounds/ocean"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humancalm.com/zh/sounds/ocean</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humancalm.com/sounds/ocean"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://humancalm.com/zh/sounds/ocean"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humancalm.com/sounds/fireplace</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humancalm.com/sounds/fireplace"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://humancalm.com/zh/sounds/fireplace"/>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humancalm.com/zh/sounds/fireplace</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://humancalm.com/sounds/fireplace"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://humancalm.com/zh/sounds/fireplace"/>
+    <priority>0.8</priority>
+  </url>
 </urlset>

@@ -8,20 +8,26 @@ import {
   WORRY_CHIPS,
 } from '../data/desk';
 import { t } from '../data/quiz';
+import type { MixerVolumes } from '../lib/audio';
 
 interface Props {
   lang: Lang;
+  initialMix?: Partial<MixerVolumes>;
+  initialBanner?: string;
 }
 
-const { lang } = Astro.props;
+const { lang, initialMix, initialBanner } = Astro.props;
 const d = SITE_COPY[lang].desk;
 const initialAnchor = t(DAILY_ANCHORS[0], lang);
+const serializedInitialMix = initialMix ? JSON.stringify(initialMix) : undefined;
 ---
 
 <section
   class="pt-5 pb-10 sm:pt-12 sm:pb-16"
   data-calm-desk
   data-lang={lang}
+  data-initial-mix={serializedInitialMix}
+  data-initial-banner={initialBanner}
 >
   {/* Top Desk Bar: Quiet Anchor + Mood Switcher + Zen Toggle */}
   <div class="calm-reveal flex flex-col justify-between gap-3.5 border-b border-hairline/75 pb-5 sm:gap-4 sm:pb-6 lg:flex-row lg:items-end">
@@ -295,7 +301,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
             </h2>
           </div>
 
-          <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span
               data-mixer-live
               class="hidden items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-1 text-xs font-medium text-sage-deep"
@@ -312,8 +318,26 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
             </button>
             <button
               type="button"
+              data-sleep-toggle
+              aria-expanded="false"
+              class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-hairline bg-linen/70 px-2.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40 hover:text-ink"
+            >
+              <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span data-sleep-label class="tabular-nums">{d.mixer.sleepBtn}</span>
+            </button>
+            <button
+              type="button"
+              data-mixer-save
+              class="hidden cursor-pointer rounded-full border border-hairline bg-linen/70 px-2.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40 hover:text-ink"
+            >
+              {d.mixer.saveBtn}
+            </button>
+            <button
+              type="button"
               data-mixer-share
-              class="hidden cursor-pointer rounded-full border border-hairline bg-linen/70 px-3 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40 hover:text-ink"
+              class="hidden cursor-pointer rounded-full border border-hairline bg-linen/70 px-2.5 py-1.5 text-xs font-medium text-slate transition-colors hover:border-sage/40 hover:text-ink"
             >
               {d.mixer.shareBtn}
             </button>
@@ -326,6 +350,59 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
             </button>
           </div>
         </div>
+
+        {/* Inline Sleep Fade-Out Bar (hidden until moon pill is tapped) */}
+        <div
+          data-sleep-row
+          class="mt-3 hidden flex-wrap items-center justify-between gap-2 rounded-2xl border border-hairline/80 bg-linen/70 px-3.5 py-2"
+        >
+          <span class="text-xs text-mist">{d.mixer.sleepLabel}</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            {[0, 15, 30, 60].map((mins) => (
+              <button
+                type="button"
+                data-sleep-mins={mins}
+                class:list={[
+                  'cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+                  mins === 0
+                    ? 'border-sage bg-sage-soft text-sage-deep'
+                    : 'border-hairline bg-alabaster text-slate hover:border-sage/45 hover:text-ink',
+                ]}
+              >
+                {mins === 0 ? d.mixer.sleepOff : lang === 'zh' ? `${mins} 分钟` : `${mins}m`}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Inline Save Personal Mix Form (zero modal popups, 16px mobile input) */}
+        <form
+          data-save-mix-form
+          class="mt-3 hidden flex-wrap items-center gap-2 rounded-2xl border border-hairline/80 bg-linen/75 px-3 py-2"
+        >
+          <input
+            type="text"
+            maxlength="24"
+            data-save-mix-input
+            placeholder={d.mixer.savePlaceholder}
+            class="min-w-[160px] flex-1 rounded-xl border border-hairline bg-alabaster px-3 py-1.5 text-base text-ink placeholder:text-mist focus:border-sage focus:outline-none sm:text-sm"
+          />
+          <div class="flex items-center gap-1.5">
+            <button
+              type="submit"
+              class="cursor-pointer rounded-full bg-sage px-3.5 py-1.5 text-xs font-medium text-alabaster transition-colors hover:bg-sage-deep"
+            >
+              {d.mixer.saveConfirm}
+            </button>
+            <button
+              type="button"
+              data-save-mix-cancel
+              class="cursor-pointer rounded-full px-2.5 py-1.5 text-xs text-mist transition-colors hover:text-ink"
+            >
+              {d.mixer.saveCancel}
+            </button>
+          </div>
+        </form>
 
         <p
           data-shared-mix-banner
@@ -350,6 +427,14 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
                 {t(preset.label, lang)}
               </button>
             ))}
+          </div>
+
+          {/* Saved Personal Mixes (hidden when empty) */}
+          <div data-saved-mixes-wrap class="mt-3 hidden">
+            <p class="text-xs font-medium text-mist">
+              {d.mixer.savedLabel}
+            </p>
+            <div data-saved-mixes-list class="mt-1.5 flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
@@ -681,10 +766,27 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     const toggleBtns = desk.querySelectorAll<HTMLButtonElement>('[data-track-toggle]');
     const presetBtns = desk.querySelectorAll<HTMLButtonElement>('[data-preset-id]');
     const muteBtn = desk.querySelector<HTMLButtonElement>('[data-mixer-mute]');
+    const saveMixBtn = desk.querySelector<HTMLButtonElement>('[data-mixer-save]');
+    const saveMixForm = desk.querySelector<HTMLFormElement>('[data-save-mix-form]');
+    const saveMixInput = desk.querySelector<HTMLInputElement>('[data-save-mix-input]');
+    const saveMixCancel = desk.querySelector<HTMLButtonElement>('[data-save-mix-cancel]');
+    const savedMixesWrap = desk.querySelector<HTMLElement>('[data-saved-mixes-wrap]');
+    const savedMixesList = desk.querySelector<HTMLElement>('[data-saved-mixes-list]');
+    const sleepToggleBtn = desk.querySelector<HTMLButtonElement>('[data-sleep-toggle]');
+    const sleepLabelEl = desk.querySelector<HTMLElement>('[data-sleep-label]');
+    const sleepRow = desk.querySelector<HTMLElement>('[data-sleep-row]');
+    const sleepOptBtns = desk.querySelectorAll<HTMLButtonElement>('[data-sleep-mins]');
     const shareBtn = desk.querySelector<HTMLButtonElement>('[data-mixer-share]');
     const sharedBanner = desk.querySelector<HTMLElement>('[data-shared-mix-banner]');
     const liveBadge = desk.querySelector<HTMLElement>('[data-mixer-live]');
     const clearBtn = desk.querySelector<HTMLButtonElement>('[data-mixer-clear]');
+
+    const SAVED_MIXES_KEY = 'humancalm_saved_mixes';
+    interface SavedMix {
+      id: string;
+      name: string;
+      volumes: Partial<MixerVolumes>;
+    }
 
     const TRACK_IDS: TrackId[] = [
       'rain',
@@ -698,6 +800,234 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     ];
     let pendingSharedMix: Partial<MixerVolumes> | null = null;
     let shareResetTimer: number | null = null;
+    let sleepMinutes = 0;
+    let sleepEndTimestamp = 0;
+    let sleepInterval: number | null = null;
+
+    function formatSleepClock(sec: number): string {
+      const clamped = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(clamped / 60);
+      const s = clamped % 60;
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function syncSleepOptionPills(activeMins: number) {
+      sleepOptBtns.forEach((btn) => {
+        const active = Number(btn.dataset.sleepMins || '0') === activeMins;
+        btn.classList.toggle('border-sage', active);
+        btn.classList.toggle('bg-sage-soft', active);
+        btn.classList.toggle('text-sage-deep', active);
+        btn.classList.toggle('border-hairline', !active);
+        btn.classList.toggle('bg-alabaster', !active);
+        btn.classList.toggle('text-slate', !active);
+      });
+      if (sleepToggleBtn) {
+        const active = activeMins > 0;
+        sleepToggleBtn.classList.toggle('border-sage/60', active);
+        sleepToggleBtn.classList.toggle('bg-sage-soft/80', active);
+        sleepToggleBtn.classList.toggle('text-sage-deep', active);
+        sleepToggleBtn.classList.toggle('border-hairline', !active);
+        sleepToggleBtn.classList.toggle('bg-linen/70', !active);
+        sleepToggleBtn.classList.toggle('text-slate', !active);
+      }
+    }
+
+    function cancelSleepTimer(restoreEnvelope = true) {
+      if (sleepInterval !== null) {
+        window.clearInterval(sleepInterval);
+        sleepInterval = null;
+      }
+      sleepMinutes = 0;
+      sleepEndTimestamp = 0;
+      if (restoreEnvelope) {
+        mixer.setSleepEnvelope(1, 0.2);
+      }
+      if (sleepLabelEl) sleepLabelEl.textContent = copy.mixer.sleepBtn;
+      syncSleepOptionPills(0);
+    }
+
+    function startSleepTimer(minutes: number) {
+      cancelSleepTimer(true);
+      if (minutes <= 0) return;
+
+      // If no sound is currently playing, gently start the loaded or default scene
+      const vols = mixer.getVolumes();
+      if (!Object.values(vols).some((v) => v > 0)) {
+        const fallback = pendingSharedMix || SOUND_PRESETS[0].volumes;
+        pendingSharedMix = null;
+        mixer.applyPreset(fallback);
+        syncAllTracksUI(mixer.getVolumes());
+        persistMix(mixer.getVolumes());
+      } else if (mixer.isMuted()) {
+        mixer.setMuted(false);
+        syncMixerControlState();
+      }
+
+      sleepMinutes = minutes;
+      sleepEndTimestamp = Date.now() + minutes * 60 * 1000;
+      syncSleepOptionPills(minutes);
+      if (sleepLabelEl) sleepLabelEl.textContent = formatSleepClock(minutes * 60);
+
+      const FADE_SEC = 30;
+      sleepInterval = window.setInterval(() => {
+        const remSec = (sleepEndTimestamp - Date.now()) / 1000;
+        if (remSec <= 0) {
+          cancelSleepTimer(false);
+          mixer.setMuted(true);
+          mixer.setSleepEnvelope(1, 0.05);
+          syncMixerControlState();
+          if (sharedBanner) {
+            sharedBanner.textContent = copy.mixer.sleepFadeDone;
+            sharedBanner.classList.remove('hidden');
+          }
+          return;
+        }
+        if (sleepLabelEl) sleepLabelEl.textContent = formatSleepClock(remSec);
+        if (remSec <= FADE_SEC) {
+          const factor = Math.max(0.001, remSec / FADE_SEC);
+          mixer.setSleepEnvelope(factor * factor, 0.35);
+        }
+      }, 500);
+    }
+
+    sleepToggleBtn?.addEventListener('click', () => {
+      const opening = sleepRow?.classList.contains('hidden');
+      sleepRow?.classList.toggle('hidden', !opening);
+      sleepRow?.classList.toggle('flex', Boolean(opening));
+      sleepToggleBtn.setAttribute('aria-expanded', String(Boolean(opening)));
+    });
+
+    sleepOptBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mins = Number(btn.dataset.sleepMins || '0');
+        startSleepTimer(mins);
+        sleepRow?.classList.add('hidden');
+        sleepRow?.classList.remove('flex');
+        sleepToggleBtn?.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    function loadSavedMixes(): SavedMix[] {
+      try {
+        const raw = localStorage.getItem(SAVED_MIXES_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(
+          (item): item is SavedMix =>
+            Boolean(item && typeof item.id === 'string' && typeof item.name === 'string' && item.volumes)
+        ).slice(0, 4);
+      } catch {
+        return [];
+      }
+    }
+
+    function persistSavedMixes(list: SavedMix[]) {
+      try {
+        localStorage.setItem(SAVED_MIXES_KEY, JSON.stringify(list.slice(0, 4)));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    let savedMixes: SavedMix[] = loadSavedMixes();
+
+    function clearPresetHighlights() {
+      presetBtns.forEach((b) => {
+        b.classList.remove('border-sage', 'bg-sage-soft', 'text-sage-deep');
+      });
+    }
+
+    function renderSavedMixes(activeId?: string) {
+      if (!savedMixesWrap || !savedMixesList) return;
+      savedMixesWrap.classList.toggle('hidden', savedMixes.length === 0);
+      savedMixesList.innerHTML = '';
+
+      savedMixes.forEach((item) => {
+        const chip = document.createElement('div');
+        const isActive = activeId === item.id;
+        chip.className = `inline-flex items-center gap-1 rounded-full border pl-3 pr-1.5 py-1 text-xs font-medium transition-all ${
+          isActive
+            ? 'border-sage bg-sage-soft text-sage-deep'
+            : 'border-hairline bg-alabaster text-slate hover:border-sage/45 hover:text-sage-deep'
+        }`;
+
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'cursor-pointer text-left';
+        playBtn.textContent = item.name;
+        playBtn.addEventListener('click', () => {
+          mixer.applyPreset(item.volumes);
+          syncAllTracksUI(mixer.getVolumes());
+          persistMix(mixer.getVolumes());
+          clearPresetHighlights();
+          renderSavedMixes(item.id);
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.setAttribute('aria-label', copy.mixer.deleteSavedAria);
+        delBtn.className =
+          'ml-0.5 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-mist transition-colors hover:bg-parchment hover:text-ink';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          savedMixes = savedMixes.filter((m) => m.id !== item.id);
+          persistSavedMixes(savedMixes);
+          renderSavedMixes();
+        });
+
+        chip.appendChild(playBtn);
+        chip.appendChild(delBtn);
+        savedMixesList.appendChild(chip);
+      });
+    }
+
+    saveMixBtn?.addEventListener('click', () => {
+      const opening = saveMixForm?.classList.contains('hidden');
+      saveMixForm?.classList.toggle('hidden', !opening);
+      saveMixForm?.classList.toggle('flex', Boolean(opening));
+      if (opening && saveMixInput) {
+        saveMixInput.value = '';
+        saveMixInput.focus();
+      }
+    });
+
+    saveMixCancel?.addEventListener('click', () => {
+      saveMixForm?.classList.add('hidden');
+      saveMixForm?.classList.remove('flex');
+    });
+
+    saveMixForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const vols = mixer.getVolumes();
+      const positive: Partial<MixerVolumes> = {};
+      let count = 0;
+      TRACK_IDS.forEach((id) => {
+        if (vols[id] > 0) {
+          positive[id] = vols[id];
+          count += 1;
+        }
+      });
+      if (count === 0) return;
+
+      const rawName = (saveMixInput?.value || '').trim();
+      const fallbackName =
+        lang === 'zh' ? `我的配方 ${savedMixes.length + 1}` : `My Mix ${savedMixes.length + 1}`;
+      const entry: SavedMix = {
+        id: `${Date.now()}`,
+        name: (rawName || fallbackName).slice(0, 24),
+        volumes: positive,
+      };
+      savedMixes = [entry, ...savedMixes].slice(0, 4);
+      persistSavedMixes(savedMixes);
+      renderSavedMixes(entry.id);
+      clearPresetHighlights();
+      saveMixForm.classList.add('hidden');
+      saveMixForm.classList.remove('flex');
+    });
+
+    renderSavedMixes();
 
     function parseMixFromUrl(): Partial<MixerVolumes> | null {
       const raw = new URLSearchParams(window.location.search).get('mix');
@@ -737,11 +1067,20 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
         liveBadge.classList.toggle('hidden', !isPlaying);
       }
 
+      if (saveMixBtn) {
+        saveMixBtn.classList.toggle('hidden', !anyActive);
+      }
+
       if (shareBtn) {
         shareBtn.classList.toggle('hidden', !anyActive);
       }
 
-      if (anyActive && sharedBanner) {
+      if (!anyActive && saveMixForm) {
+        saveMixForm.classList.add('hidden');
+        saveMixForm.classList.remove('flex');
+      }
+
+      if (anyActive && !mixer.isMuted() && sharedBanner) {
         sharedBanner.classList.add('hidden');
       }
 
@@ -845,6 +1184,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
           b.classList.toggle('bg-sage-soft', active);
           b.classList.toggle('text-sage-deep', active);
         });
+        renderSavedMixes();
       });
     });
 
@@ -911,14 +1251,16 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     });
 
     clearBtn?.addEventListener('click', () => {
+      cancelSleepTimer(true);
       pendingSharedMix = null;
       sharedBanner?.classList.add('hidden');
+      saveMixForm?.classList.add('hidden');
+      saveMixForm?.classList.remove('flex');
       mixer.stopAll();
       syncAllTracksUI(mixer.getVolumes());
       persistMix(mixer.getVolumes());
-      presetBtns.forEach((b) => {
-        b.classList.remove('border-sage', 'bg-sage-soft', 'text-sage-deep');
-      });
+      clearPresetHighlights();
+      renderSavedMixes();
       if (window.location.search.includes('mix=')) {
         try {
           window.history.replaceState(null, '', window.location.pathname);
@@ -928,13 +1270,27 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
       }
     });
 
-    // If opened with a ?mix=... shared recipe link, pre-populate slider visuals gently
-    // while keeping silent until the user taps Play Sound (respecting browser autoplay).
+    // If opened with a ?mix=... shared recipe link or a pre-loaded soundscape route,
+    // pre-populate slider visuals gently while keeping silent until Play Sound is tapped.
     const urlMix = parseMixFromUrl();
-    if (urlMix) {
-      pendingSharedMix = urlMix;
-      TRACK_IDS.forEach((id) => syncTrackUI(id, urlMix[id] ?? 0));
-      sharedBanner?.classList.remove('hidden');
+    let routeMix: Partial<MixerVolumes> | null = null;
+    if (!urlMix && desk.dataset.initialMix) {
+      try {
+        routeMix = JSON.parse(desk.dataset.initialMix) as Partial<MixerVolumes>;
+      } catch {
+        routeMix = null;
+      }
+    }
+    const bootMix = urlMix || routeMix;
+    if (bootMix) {
+      pendingSharedMix = bootMix;
+      TRACK_IDS.forEach((id) => syncTrackUI(id, bootMix[id] ?? 0));
+      if (sharedBanner) {
+        sharedBanner.textContent = urlMix
+          ? copy.mixer.sharedBanner
+          : desk.dataset.initialBanner || copy.mixer.sharedBanner;
+        sharedBanner.classList.remove('hidden');
+      }
     }
 
     // ------------------------------------------------------------------
@@ -1232,6 +1588,7 @@ const initialAnchor = t(DAILY_ANCHORS[0], lang);
     });
 
     window.addEventListener('beforeunload', () => {
+      cancelSleepTimer(false);
       mixer.stopAll();
     });
   }

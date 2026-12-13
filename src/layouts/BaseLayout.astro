@@ -17,20 +17,32 @@ import {
   type RouteKey,
 } from '../data/i18n';
 
+interface SeoOverride {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  enPath: string;
+  zhPath: string;
+}
+
 interface Props {
   lang: Lang;
   route: RouteKey;
   immersive?: boolean;
+  seoOverride?: SeoOverride;
 }
 
-const { lang, route, immersive = false } = Astro.props;
+const { lang, route, immersive = false, seoOverride } = Astro.props;
 const copy = SITE_COPY[lang];
-const meta = copy.meta[route];
+const meta = seoOverride
+  ? { title: seoOverride.title, description: seoOverride.description }
+  : copy.meta[route];
 
 const siteOrigin = 'https://humancalm.com';
-const canonicalPath = getRoutePath(lang, route);
-const enPath = getRoutePath('en', route);
-const zhPath = getRoutePath('zh', route);
+const canonicalPath = seoOverride?.canonicalPath ?? getRoutePath(lang, route);
+const enPath = seoOverride?.enPath ?? getRoutePath('en', route);
+const zhPath = seoOverride?.zhPath ?? getRoutePath('zh', route);
+const altHrefOverride = seoOverride ? (lang === 'en' ? zhPath : enPath) : undefined;
 
 const canonicalUrl = `${siteOrigin}${canonicalPath === '/' ? '/' : canonicalPath}`;
 const enUrl = `${siteOrigin}${enPath === '/' ? '/' : enPath}`;
@@ -85,7 +97,7 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
     </script>
   </head>
   <body class="flex min-h-screen flex-col text-ink antialiased">
-    <Header lang={lang} route={route} immersive={immersive} />
+    <Header lang={lang} route={route} immersive={immersive} altHrefOverride={altHrefOverride} />
     <main class="flex-1">
       <slot />
     </main>

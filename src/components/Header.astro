@@ -11,12 +11,13 @@ interface Props {
   lang: Lang;
   route: RouteKey;
   immersive?: boolean;
+  altHrefOverride?: string;
 }
 
-const { lang, route, immersive = false } = Astro.props;
+const { lang, route, immersive = false, altHrefOverride } = Astro.props;
 const copy = SITE_COPY[lang];
 const altLang = getAlternateLang(lang);
-const altHref = getRoutePath(altLang, route);
+const altHref = altHrefOverride ?? getRoutePath(altLang, route);
 
 const navItems: { key: RouteKey; label: string; href: string }[] = [
   { key: 'home', label: copy.nav.home, href: getRoutePath(lang, 'home') },

@@ -150,10 +150,22 @@ function createCracklePool(ctx: AudioContext, count = 6): AudioBuffer[] {
 }
 
 /**
- * 6-Channel Real-Time Web Audio Ambient Sound Mixer for the Calm Focus Desk.
- * Supports simultaneous mixing of rain, forest wind, fireplace, ocean tide,
- * warm room ambience, and velvety pink noise — zero external audio downloads.
+ * 8-Channel Real-Time Web Audio Ambient Sound Mixer for the Calm Focus Desk.
+ * Supports simultaneous mixing of rain, forest wind, fireplace, ocean surf,
+ * spring brook, temple bell & woodfish, warm room ambience, and velvety pink
+ * noise — with subtle stereo soundstage placement and zero external audio downloads.
  */
+const TRACK_PAN: Record<TrackId, number> = {
+  rain: 0,
+  wind: -0.18,
+  fire: 0.08,
+  ocean: 0,
+  stream: -0.26,
+  temple: 0.28,
+  cafe: -0.1,
+  pink: 0,
+};
+
 export class CalmSoundMixer {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
@@ -174,6 +186,7 @@ export class CalmSoundMixer {
   };
   private masterVolume = 0.92;
   private duckFactor = 1;
+  private sleepFactor = 1;
   private muted = false;
 
   public getAudioNodes(): { ctx: AudioContext; output: AudioNode } | null {
@@ -183,7 +196,7 @@ export class CalmSoundMixer {
   }
 
   private getEffectiveMasterGain(): number {
-    return this.muted ? 0 : this.masterVolume * this.duckFactor;
+    return this.muted ? 0 : this.masterVolume * this.duckFactor * this.sleepFactor;
   }
 
   private ensureContext(): AudioContext | null {
@@ -250,10 +263,20 @@ export class CalmSoundMixer {
     const gain = ctx.createGain();
     const target = this.gainForTrack(id, initialPct);
     gain.gain.value = 0;
-    gain.connect(this.masterGain);
 
     const nodes: AudioNode[] = [];
     const timers: number[] = [];
+
+    const panValue = TRACK_PAN[id] ?? 0;
+    if (panValue !== 0 && typeof ctx.createStereoPanner === 'function') {
+      const panner = ctx.createStereoPanner();
+      panner.pan.value = panValue;
+      gain.connect(panner);
+      panner.connect(this.masterGain);
+      nodes.push(panner);
+    } else {
+      gain.connect(this.masterGain);
+    }
 
     if (id === 'rain') {
       const src = ctx.createBufferSource();
@@ -715,6 +738,10 @@ export class CalmSoundMixer {
       return;
     }
 
+    if (this.sleepFactor < 1) {
+      this.setSleepEnvelope(1, 0.16);
+    }
+
     const existing = this.tracks.get(id);
     if (!existing) {
       this.startTrack(id, clamped);
@@ -741,6 +768,7 @@ export class CalmSoundMixer {
       'pink',
     ];
     this.muted = false;
+    this.sleepFactor = 1;
     const ctx = this.ensureContext();
     if (ctx && this.masterGain) {
       const now = ctx.currentTime;
@@ -754,11 +782,30 @@ export class CalmSoundMixer {
 
   public setMuted(mute: boolean): void {
     this.muted = mute;
+    if (!mute && this.sleepFactor < 1) {
+      this.sleepFactor = 1;
+    }
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
     const now = ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
     this.masterGain.gain.setTargetAtTime(this.getEffectiveMasterGain(), now, 0.12);
+  }
+
+  /**
+   * Smoothly scales master output during a sleep-timer fade-out (1 -> 0)
+   * without touching individual track slider values.
+   */
+  public setSleepEnvelope(factor: number, timeConstant = 0.28): void {
+    this.sleepFactor = Math.max(0, Math.min(1, factor));
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setTargetAtTime(
+      this.getEffectiveMasterGain(),
+      now,
+      timeConstant
+    );
   }
 
   /**
@@ -860,6 +907,12 @@ export class CalmSoundMixer {
     (Object.keys(this.volumes) as TrackId[]).forEach((k) => {
       this.volumes[k] = 0;
     });
+    this.sleepFactor = 1;
+    if (this.ctx && this.masterGain) {
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setTargetAtTime(this.getEffectiveMasterGain(), now, 0.12);
+    }
   }
 }
 

@@ -1,0 +1,78 @@
+---
+import CalmDesk from './CalmDesk.astro';
+import { SITE_COPY, getRoutePath, type Lang } from '../data/i18n';
+import { t } from '../data/quiz';
+import {
+  SOUND_LANDING_SCENES,
+  getSoundScenePath,
+  type SoundLandingScene,
+} from '../data/sounds';
+
+interface Props {
+  lang: Lang;
+  scene: SoundLandingScene;
+}
+
+const { lang, scene } = Astro.props;
+const sCopy = SITE_COPY[lang].sounds;
+const otherScenes = SOUND_LANDING_SCENES.filter((item) => item.slug !== scene.slug);
+---
+
+<div class="mx-auto max-w-5xl px-4 sm:px-8">
+  {/* Serene Scene Header (dimmed in Zen Mode) */}
+  <header
+    data-zen-dim
+    class="calm-reveal border-b border-hairline/75 pt-6 pb-5 transition-opacity duration-500 sm:pt-10 sm:pb-7"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-xs font-medium tracking-wider text-sage uppercase">
+        {t(scene.eyebrow, lang)}
+      </p>
+      <a
+        href={getRoutePath(lang, 'home')}
+        class="text-xs font-medium text-mist transition-colors hover:text-sage-deep"
+      >
+        ← {sCopy.backToDesk}
+      </a>
+    </div>
+    <h1 class="mt-2 font-editorial text-2xl font-medium text-ink sm:text-4xl">
+      {t(scene.headline, lang)}
+    </h1>
+    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
+      {t(scene.subtitle, lang)}
+    </p>
+  </header>
+
+  {/* Full Interactive Desk Pre-Loaded with This Soundscape */}
+  <CalmDesk
+    lang={lang}
+    initialMix={scene.mix}
+    initialBanner={sCopy.readyHint}
+  />
+
+  {/* Quiet Cross-Links to Other Soundscapes */}
+  <section
+    data-zen-dim
+    class="border-t border-hairline/80 py-8 transition-opacity duration-500 sm:py-12"
+  >
+    <p class="text-xs font-medium tracking-wider text-mist uppercase">
+      {sCopy.otherScenes}
+    </p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      {otherScenes.map((item) => (
+        <a
+          href={getSoundScenePath(lang, item.slug)}
+          class="rounded-full border border-hairline bg-alabaster px-4 py-2 text-xs font-medium text-slate transition-colors hover:border-sage/45 hover:bg-sage-soft/50 hover:text-sage-deep sm:text-sm"
+        >
+          {t(item.shortLabel, lang)} →
+        </a>
+      ))}
+      <a
+        href={getRoutePath(lang, 'reset')}
+        class="rounded-full border border-sage/30 bg-sage-soft/60 px-4 py-2 text-xs font-medium text-sage-deep transition-colors hover:border-sage hover:bg-sage-soft sm:text-sm"
+      >
+        {SITE_COPY[lang].nav.reset} →
+      </a>
+    </div>
+  </section>
+</div>
