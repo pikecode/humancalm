@@ -1145,8 +1145,12 @@ const serializedInitialMix = initialMix ? JSON.stringify(initialMix) : undefined
 
     sliders.forEach((slider) => {
       const id = slider.dataset.trackSlider as TrackId;
+      slider.addEventListener('pointerdown', () => {
+        mixer.unlock();
+      });
       slider.addEventListener('input', () => {
         const val = Number(slider.value);
+        if (val > 0) mixer.unlock();
         if (mixer.isMuted() && val > 0) mixer.setMuted(false);
         mixer.setTrackVolume(id, val);
         syncTrackUI(id, val);
@@ -1161,6 +1165,7 @@ const serializedInitialMix = initialMix ? JSON.stringify(initialMix) : undefined
       btn.addEventListener('click', () => {
         const current = mixer.getVolumes()[id];
         const next = current > 0 ? 0 : defaultVol;
+        if (next > 0) mixer.unlock();
         if (mixer.isMuted() && next > 0) mixer.setMuted(false);
         mixer.setTrackVolume(id, next);
         syncTrackUI(id, next);

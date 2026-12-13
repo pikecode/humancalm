@@ -810,6 +810,7 @@ const homeHref = getRoutePath(lang, 'home');
 
     document.addEventListener('visibilitychange', () => {
       if (running && !paused && document.visibilityState === 'visible') {
+        audio.unlock();
         void requestWakeLock();
         evaluateProgress();
       }
@@ -1353,6 +1354,7 @@ const homeHref = getRoutePath(lang, 'home');
     }
 
     function startSession() {
+      audio.unlock();
       audio.stopVoice();
       if (pendingGiftedSound && pendingGiftedSound !== 'off' && audio.getMode() === 'off') {
         audio.setMode(pendingGiftedSound);
@@ -1395,6 +1397,7 @@ const homeHref = getRoutePath(lang, 'home');
     });
 
     function handleMainAction() {
+      audio.unlock();
       if (!running) {
         startSession();
         return;
@@ -1502,6 +1505,7 @@ const homeHref = getRoutePath(lang, 'home');
 
         // Gentle instant preview when idle so users can feel the voice timbre right away
         if (!running) {
+          audio.unlock();
           const previewClip =
             mode === 'breath' ? 'breath-inhale' : mode === 'scan' ? 'scan-head' : 'space-1-1';
           const url = getVoiceClipUrl(lang, previewClip, selectedVoiceId);
@@ -1514,6 +1518,7 @@ const homeHref = getRoutePath(lang, 'home');
       btn.addEventListener('click', () => {
         const sMode = (btn.dataset.sound || 'off') as SoundMode;
         pendingGiftedSound = null;
+        if (sMode !== 'off') audio.unlock();
         setPillStates(soundBtns, 'data-sound', sMode);
         audio.setMode(sMode);
         syncSettingsSummary();

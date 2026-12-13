@@ -1,4 +1,4 @@
-const CACHE_NAME = 'humancalm-v11';
+const CACHE_NAME = 'humancalm-v12';
 const CORE_ROUTES = [
   '/',
   '/reset',
@@ -40,6 +40,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+  if (request.headers.has('range')) return;
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
@@ -72,7 +73,7 @@ self.addEventListener('fetch', (event) => {
       caches.match(request).then((cached) => {
         const networkPromise = fetch(request)
           .then((response) => {
-            if (response.ok) {
+            if (response.status === 200) {
               const clone = response.clone();
               caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
             }
