@@ -28,7 +28,7 @@ export function getDefaultVoiceId(lang: Lang): string {
   return VOICE_OPTIONS[lang][0].id;
 }
 
-const VOICE_PACK_VERSION = '13';
+const VOICE_PACK_VERSION = '14';
 
 export function getVoiceClipUrl(
   lang: Lang,
